@@ -307,10 +307,10 @@
         ctx.restore();
     };
 
-    // imagine: 0 to 1, the futures unfold. choose: 0 to 1, collisions are crossed out and the best one stands out
-    const draw_futures = (ctx, step, { imagine, choose, alpha = 1 }) => {
+    // simulated: 0 to 1, the futures unfold. choose: 0 to 1, collisions are crossed out and the best one stands out
+    const draw_futures = (ctx, step, { simulated, choose, alpha = 1 }) => {
         const reject = ease(choose * 2), select = ease(choose * 2 - 1);
-        const length = ease(imagine) * POINTS;
+        const length = ease(simulated) * POINTS;
         for (const { points, hit } of step.candidates) {
             const to = Math.min(length, points.length - 1);
             draw_path(ctx, points, { to, color: colors.future, width: 3, alpha: alpha * .42 * (hit ? 1 - reject : 1 - .65 * select) });
@@ -400,7 +400,7 @@
     };
 
     /*********************************************
-     * Slide: Imagine, Choose, Act, Repeat
+     * Slide: Simulate, Choose, Act, Repeat
      *********************************************/
 
     const make_loop_scene = (section) => {
@@ -428,13 +428,13 @@
             draw_sprite(ctx, sprites.fish, { x: fish.x, y: fish.y + 4 * Math.sin(now * 3) }, 170, .05 * Math.sin(now * 6));
         };
 
-        const draw_step = (k, { imagine = 0, choose = 0, act = 0, joy = 0 }, now) => {
+        const draw_step = (k, { simulated = 0, choose = 0, act = 0, joy = 0 }, now) => {
             const step = steps[k], index = act * step.applied;
             draw_background(ctx, world);
             draw_goal(ctx, world, now, joy);
             draw_trail(ctx, [...trail_until(k), ...step.best.points.slice(0, Math.floor(index))]);
             draw_fish(step.travelled + index * DS, now);
-            if (imagine > 0 && act < 1) draw_futures(ctx, step, { imagine, choose, alpha: 1 - ease(act * 3) });
+            if (simulated > 0 && act < 1) draw_futures(ctx, step, { simulated, choose, alpha: 1 - ease(act * 3) });
             if (act > 0 && !joy) draw_remaining_plan(ctx, step.best.points, index, ease(act * 3));
             draw_robot(ctx, world, along(step.best.points, index), now);
         };
@@ -447,13 +447,13 @@
                 if (local < think) {
                     const progress = local / think;
                     if (think > .6) set_active(progress < .55 ? 0 : 1); else set_active(3);
-                    draw_step(k, { imagine: progress / .5, choose: (progress - .5) / .45 }, now);
+                    draw_step(k, { simulated: progress / .5, choose: (progress - .5) / .45 }, now);
                     return;
                 }
                 local -= think;
                 if (local < ACTING) {
                     set_active(think > .6 ? 2 : 3);
-                    draw_step(k, { imagine: 1, choose: 1, act: Math.max(local / ACTING, .001) }, now);
+                    draw_step(k, { simulated: 1, choose: 1, act: Math.max(local / ACTING, .001) }, now);
                     return;
                 }
                 local -= ACTING;
@@ -468,9 +468,9 @@
                 if (stage >= 4) { draw_run(t, now); return; }
                 set_active(stage - 1);
                 if (stage === 0) draw_step(0, {}, now);
-                if (stage === 1) draw_step(0, { imagine: t / 2 }, now);
-                if (stage === 2) draw_step(0, { imagine: 1, choose: t / 2 }, now);
-                if (stage === 3) draw_step(0, { imagine: 1, choose: 1, act: ease(t / 1.4) }, now);
+                if (stage === 1) draw_step(0, { simulated: t / 2 }, now);
+                if (stage === 2) draw_step(0, { simulated: 1, choose: t / 2 }, now);
+                if (stage === 3) draw_step(0, { simulated: 1, choose: 1, act: ease(t / 1.4) }, now);
             },
         };
     };

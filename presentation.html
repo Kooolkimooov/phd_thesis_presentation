@@ -392,31 +392,6 @@
                     Robot Chain Control
                 </h2>
 
-                <section data-mpc="why">
-
-                    <h3>
-                        Why Look Ahead?
-                    </h3>
-
-                    <div class="mpc-panels">
-                        <div>
-                            <canvas></canvas>
-                            <p class="fragment fade-in">React</p>
-                        </div>
-                        <div>
-                            <canvas></canvas>
-                            <p class="fragment fade-in">Anticipate</p>
-                        </div>
-                    </div>
-
-                    <aside class="notes">
-                        The robot wants to visit the octopus.
-                        Click 1: it only reacts to where the goal is now, and gets stuck on the rock.
-                        Click 2: it looks ahead, and goes around. Same as driving: we look at the road, not at the bumper.
-                    </aside>
-
-                </section>
-
                 <section data-mpc="loop">
 
                     <h3>
@@ -430,7 +405,7 @@
                             <svg viewBox="0 0 48 48">
                                 <path d="M5 24C18 24 26 14 42 6M5 24C20 24 28 20 43 18M5 24C20 24 28 28 43 30M5 24C18 24 26 34 42 42" />
                             </svg>
-                            Imagine
+                            Simulate
                         </div>
                         <div class="mpc-step fragment fade-in">
                             <svg viewBox="0 0 48 48">
@@ -453,7 +428,7 @@
                     </div>
 
                     <aside class="notes">
-                        Imagine: a model of the robot predicts many possible futures, over a limited horizon.
+                        Simulate: a model of the robot predicts many possible futures, over a limited horizon.
                         Choose: discard the collisions (constraints), keep the best one (cost function).
                         Act: only follow the beginning of the plan.
                         Repeat: plan again from the new position, so a surprise (the fish) is not a problem.
