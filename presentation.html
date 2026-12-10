@@ -1,1469 +1,1672 @@
 <!doctype html>
 <html lang="en">
 
-    <head>
-        <meta charset="utf-8">
-        <title>PhD Thesis Presentation</title>
-        <link rel="icon" type="image/x-icon" href="./media/favicon.ico">
+<head>
+    <meta charset="utf-8">
+    <title>PhD Thesis Presentation</title>
+    <link rel="icon" type="image/x-icon" href="./media/favicon.ico">
 
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-        <script defer src="./node_modules/reveal.js/dist/reveal.js"></script>
-        <script defer src="./node_modules/plotly.js/dist/plotly.min.js"></script>
-        <script defer src="./node_modules/chart.js/dist/chart.umd.min.js"></script>
-        <script defer src="./node_modules/@sgratzl/chartjs-chart-boxplot/build/index.umd.js"></script>
-        <script defer src="./node_modules/reveal.js/plugin/math/math.js"></script>
-        <script defer src="./node_modules/reveal.js/plugin/notes/notes.js"></script>
-        <script defer src="./node_modules/reveal.js-plugins/chart/plugin.js"></script>
-        <script defer src="./node_modules/reveal.js-title-footer/plugin/title-footer/title-footer.js"></script>
+    <script defer src="./node_modules/reveal.js/dist/reveal.js"></script>
+    <script defer src="./node_modules/plotly.js/dist/plotly.min.js"></script>
+    <script defer src="./node_modules/chart.js/dist/chart.umd.min.js"></script>
+    <script defer src="./node_modules/@sgratzl/chartjs-chart-boxplot/build/index.umd.js"></script>
+    <script defer src="./node_modules/reveal.js/plugin/math/math.js"></script>
+    <script defer src="./node_modules/reveal.js/plugin/notes/notes.js"></script>
+    <script defer src="./node_modules/reveal.js-plugins/chart/plugin.js"></script>
+    <script defer src="./node_modules/reveal.js-title-footer/plugin/title-footer/title-footer.js"></script>
 
-        <script defer src="./scripts/utils.js"></script>
+    <script defer src="./scripts/utils.js"></script>
 
-        <script defer src="./scripts/boxplots.js"></script>
-        <script defer src="./scripts/sequences.js"></script>
-        <script defer src="./scripts/results.js"></script>
-        <script defer src="./scripts/trajectories.js"></script>
+    <script defer src="./scripts/boxplots.js"></script>
+    <script defer src="./scripts/sequences.js"></script>
+    <script defer src="./scripts/results.js"></script>
+    <script defer src="./scripts/trajectories.js"></script>
 
-        <script defer src="./init.js"></script>
+    <script defer src="./init.js"></script>
 
-        <link rel="stylesheet" href="./node_modules/reveal.js/dist/reveal.css">
-        <link rel="stylesheet" href="./node_modules/reveal.js-title-footer/plugin/title-footer/title-footer.css">
-        <link rel="stylesheet" href="./node_modules/@fontsource/jetbrains-mono/index.css">
-        <link rel="stylesheet" href="./theme.css" id="theme">
-    </head>
+    <link rel="stylesheet" href="./node_modules/reveal.js/dist/reveal.css">
+    <link rel="stylesheet" href="./node_modules/reveal.js-title-footer/plugin/title-footer/title-footer.css">
+    <link rel="stylesheet" href="./node_modules/@fontsource/jetbrains-mono/index.css">
+    <link rel="stylesheet" href="./theme.css" id="theme">
+</head>
 
-    <div style="display: none;">
-        $\require{physics}$
-        $require{asmmath}$
-        $\DeclareMathOperator*{\argmin}{arg\!\min}$
-    </div>
+<div style="display: none;">
+    $\require{physics}$
+    $require{asmmath}$
+    $\DeclareMathOperator*{\argmin}{arg\!\min}$
+</div>
 
-    <body>
-        <div class="reveal">
+<body>
+    <div class="reveal">
 
-            <div class="slides">
+        <div class="slides">
 
-                <section data-state="no-title-footer">
+            <section data-state="no-title-footer">
 
-                    <h2 style="padding-top: 2cm">
-                        Dynamic Control of a Chain of Underwater Robots
-                    </h2>
-                    <h3>
-                        Martin Filliung
-                    </h3>
-                    <table style="border-collapse: collapse; border: none; width: 100%; font-size:xx-large">
+                <h2 style="padding-top: 2cm">
+                    Dynamic Control of a Chain of Underwater Robots
+                </h2>
+                <h3>
+                    Martin Filliung
+                </h3>
+                <table style="border-collapse: collapse; border: none; width: 100%; font-size:xx-large">
 
-                        <tr>
-                            <th style="border: none">Jury:</th>
-                        </tr>
-                        <tr>
-                            <td style="border: none; white-space: nowrap; padding-left: 3cm;">Pr. Luc Jaulin</td>
-                            <td style="border: none; white-space: nowrap;">Reviewer</td>
-                            <td style="border: none; white-space: nowrap;">Lab-STICC, University of Wester Brittany</td>
-                        </tr>
-                        <tr>
-                            <td style="border: none; white-space: nowrap; padding-left: 3cm;">Dr. Ionela Prodan</td>
-                            <td style="border: none; white-space: nowrap;">Reviewer</td>
-                            <td style="border: none; white-space: nowrap;">LCIS, Grenoble Alpes University</td>
-                        </tr>
-                        <tr>
-                            <td style="border: none; white-space: nowrap; padding-left: 3cm;">Pr. Vincent Creuze</td>
-                            <td style="border: none; white-space: nowrap;">Examiner</td>
-                            <td style="border: none; white-space: nowrap;">LIRMM, University of Montpellier</td>
-                        </tr>
-                        <tr>
-                            <td style="border: none; white-space: nowrap; padding-left: 3cm;">Pr. Éric Busvelle</td>
-                            <td style="border: none; white-space: nowrap;">Examiner</td>
-                            <td style="border: none; white-space: nowrap;">LIS, University of Toulon</td>
-                        </tr>
-                        <tr>
-                            <td style="border: none; white-space: nowrap; padding-left: 3cm;">Pr. Emmanuel Delaleau</td>
-                            <td style="border: none; white-space: nowrap;">Examiner</td>
-                            <td style="border: none; white-space: nowrap;">IRDL, INP Bretagne</td>
-                        </tr>
-                        <tr>
-                            <td style="border: none; white-space: nowrap; padding-left: 3cm;">Dr. Nicolas Boizot</td>
-                            <td style="border: none; white-space: nowrap;">Supervisor</td>
-                            <td style="border: none; white-space: nowrap;">LIS, University of Toulon</td>
-                        </tr>
-                        <tr>
-                            <td style="border: none; white-space: nowrap; padding-left: 3cm;">Dr. Claire Dune</td>
-                            <td style="border: none; white-space: nowrap;">Supervisor</td>
-                            <td style="border: none; white-space: nowrap;">COSMER, University of Toulon</td>
-                        </tr>
+                    <tr>
+                        <th style="border: none">Jury:</th>
+                    </tr>
+                    <tr>
+                        <td style="border: none; white-space: nowrap; padding-left: 3cm;">Pr. Luc Jaulin</td>
+                        <td style="border: none; white-space: nowrap;">Reviewer</td>
+                        <td style="border: none; white-space: nowrap;">Lab-STICC, University of Wester Brittany</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none; white-space: nowrap; padding-left: 3cm;">Dr. Ionela Prodan</td>
+                        <td style="border: none; white-space: nowrap;">Reviewer</td>
+                        <td style="border: none; white-space: nowrap;">LCIS, Grenoble Alpes University</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none; white-space: nowrap; padding-left: 3cm;">Pr. Vincent Creuze</td>
+                        <td style="border: none; white-space: nowrap;">Examiner</td>
+                        <td style="border: none; white-space: nowrap;">LIRMM, University of Montpellier</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none; white-space: nowrap; padding-left: 3cm;">Pr. Éric Busvelle</td>
+                        <td style="border: none; white-space: nowrap;">Examiner</td>
+                        <td style="border: none; white-space: nowrap;">LIS, University of Toulon</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none; white-space: nowrap; padding-left: 3cm;">Pr. Emmanuel Delaleau</td>
+                        <td style="border: none; white-space: nowrap;">Examiner</td>
+                        <td style="border: none; white-space: nowrap;">IRDL, INP Bretagne</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none; white-space: nowrap; padding-left: 3cm;">Dr. Nicolas Boizot</td>
+                        <td style="border: none; white-space: nowrap;">Supervisor</td>
+                        <td style="border: none; white-space: nowrap;">LIS, University of Toulon</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none; white-space: nowrap; padding-left: 3cm;">Dr. Claire Dune</td>
+                        <td style="border: none; white-space: nowrap;">Supervisor</td>
+                        <td style="border: none; white-space: nowrap;">COSMER, University of Toulon</td>
+                    </tr>
 
-                    </table>
-                    <div
-                        style="display:flex; justify-content:center; align-items:center; gap:1.5rem; flex-wrap:nowrap; margin-top:1cm;">
-                        <img src="media/logo-lis.png" style="height: 100px;">
-                        <img src="media/logo-cosmer-200.jpg" style="height: 100px;">
-                        <img src="media/ed548.jpg" style="height: 100px;">
-                        <img src="media/logo_univ_toulon_RVB.png" style="height: 100px;">
+                </table>
+                <div
+                    style="display:flex; justify-content:center; align-items:center; gap:1.5rem; flex-wrap:nowrap; margin-top:1cm;">
+                    <img src="media/logo-lis.png" style="height: 100px;">
+                    <img src="media/logo-cosmer-200.jpg" style="height: 100px;">
+                    <img src="media/ed548.jpg" style="height: 100px;">
+                    <img src="media/logo_univ_toulon_RVB.png" style="height: 100px;">
+                </div>
+
+                <aside class="notes"> present myself and the title of the work </aside>
+
+            </section>
+
+            <section data-state="no-title-footer" data-background-image="./media/robot.png">
+                <h2 style="background-color: #ffffffcc;">
+                    Remotely Operated Vehicle
+                </h2>
+
+                <ul class="fragment fade-in"
+                    style="text-align: left; position: absolute; left:0%; top:9cm; background-color: #ffffffcc; border-radius: .25cm; padding: 10px 20px 10px 60px; margin-left: 0%;">
+                    <li>
+                        Tethered
+                    </li>
+                    <li>
+                        Power supply
+                    </li>
+                    <li>
+                        Real-time communication
+                    </li>
+                    <li>
+                        Physical link to the robot
+                    </li>
+                </ul>
+
+                <ul class="fragment fade-in"
+                    style="text-align: left; position: absolute; left:0%; top:21cm; background-color: #ff5151cc; border-radius: .25cm; padding: 10px 20px 10px 60px; margin-left: 0%;">
+                    <li>
+                        Entanglement
+                    </li>
+                    <li>
+                        Disturbances on the robot
+                    </li>
+                    <li>
+                        Deployment constraints
+                    </li>
+                </ul>
+            </section>
+
+            <section>
+
+                <h2 style="background-color: #ffffffcc;">
+                    Chain of Underwater Robots
+                </h2>
+
+                <section data-state="no-title-footer" data-background-image="./media/robot_chain.png">
+
+                    <p class="fragment fade-in"
+                        style="position: fixed; offset-anchor: center; left: 33%; bottom: 0.5%;">Leader
+                        (Mission)</p>
+                    <p class="fragment fade-in" style="position: fixed; offset-anchor: center; left: 30%; top: 40%;">
+                        Followers</p>
+
+                </section>
+
+                <section>
+
+                    <div class="fragment fade-out" data-fragment-index="1"
+                        style="height:85vh; width:auto; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                        <img src="./media/chain_of_two_ocean_one.png" style="height:100%;">
+                        <p style="font-size: 70%; padding: 0; margin: 0;">V. Creuze (LIRMM) | O. Khatib (Stanford)
+                        </p>
                     </div>
 
-                    <aside class="notes"> present myself and the title of the work </aside>
-
-                </section>
-
-                <section data-state="no-title-footer" data-background-image="./media/robot.png">
-                    <h2 style="background-color: #ffffffcc;">
-                        Remotely Operated Vehicle
-                    </h2>
-
-                    <ul class="fragment fade-in"
-                        style="text-align: left; position: absolute; left:0%; top:9cm; background-color: #ffffffcc; border-radius: .25cm; padding: 10px 20px 10px 60px; margin-left: 0%;">
-                        <li>
-                            Tethered
-                        </li>
-                        <li>
-                            Power supply
-                        </li>
-                        <li>
-                            Real-time communication
-                        </li>
-                        <li>
-                            Physical link to the robot
-                        </li>
-                    </ul>
-
-                    <ul class="fragment fade-in"
-                        style="text-align: left; position: absolute; left:0%; top:21cm; background-color: #ff5151cc; border-radius: .25cm; padding: 10px 20px 10px 60px; margin-left: 0%;">
-                        <li>
-                            Entanglement
-                        </li>
-                        <li>
-                            Disturbances on the robot
-                        </li>
-                        <li>
-                            Deployment constraints
-                        </li>
-                    </ul>
-                </section>
-
-                <section>
-
-                    <h2 style="background-color: #ffffffcc;">
-                        Chain of Underwater Robots
-                    </h2>
-
-                    <section data-state="no-title-footer" data-background-image="./media/robot_chain.png">
-
-                        <p class="fragment fade-in"
-                            style="position: fixed; offset-anchor: center; left: 33%; bottom: 0.5%;">Leader
-                            (Mission)</p>
-                        <p class="fragment fade-in"
-                            style="position: fixed; offset-anchor: center; left: 30%; top: 40%;">Followers</p>
-
-                    </section>
-
-                    <section>
-
-                        <div class="fragment fade-out" data-fragment-index="1"
-                            style="height:85vh; width:auto; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-                            <img src="./media/chain_of_two_ocean_one.png" style="height:100%;">
-                            <p style="font-size: 70%; padding: 0; margin: 0;">V. Creuze (LIRMM) | O. Khatib (Stanford)
-                            </p>
-                        </div>
-
-                        <div class="fragment fade-in" data-fragment-index="1"
-                            style="display:flex; flex-direction:column; align-items:center;">
-                            <div
-                                style="position: fixed; top: 25%; display:flex; flex-direction:column; align-items:center; gap:.5rem;">
-                                <div style="display:flex; justify-content:center; align-items:center; gap:1cm;">
-                                    <div>
-                                        <video class="fragment" controls loop data-play-on-fragment
-                                            data-fragment-index="1" src="./media/chain_of_two_pool.mp4"
-                                            style="max-height:60vh;"></video>
-                                        <p style="font-size: 70%; padding: 0; margin: 0;">COSMER | IFREMER</p>
-                                    </div>
-                                    <div>
-                                        <video class="fragment" controls loop data-play-on-fragment
-                                            data-fragment-index="1" src="./media/chain_of_three_pool.mp4"
-                                            style="max-height:60vh;"></video>
-                                        <p style="font-size: 70%; padding: 0; margin: 0;">COSMER | CIRS GIRONA</p>
-                                    </div>
+                    <div class="fragment fade-in" data-fragment-index="1"
+                        style="display:flex; flex-direction:column; align-items:center;">
+                        <div
+                            style="position: fixed; top: 25%; display:flex; flex-direction:column; align-items:center; gap:.5rem;">
+                            <div style="display:flex; justify-content:center; align-items:center; gap:1cm;">
+                                <div>
+                                    <video class="fragment" controls loop data-play-on-fragment data-fragment-index="1"
+                                        src="./media/chain_of_two_pool.mp4" style="max-height:60vh;"></video>
+                                    <p style="font-size: 70%; padding: 0; margin: 0;">COSMER | IFREMER</p>
+                                </div>
+                                <div>
+                                    <video class="fragment" controls loop data-play-on-fragment data-fragment-index="1"
+                                        src="./media/chain_of_three_pool.mp4" style="max-height:60vh;"></video>
+                                    <p style="font-size: 70%; padding: 0; margin: 0;">COSMER | CIRS GIRONA</p>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                    </section>
+                </section>
+
+            </section>
+
+            <section>
+
+                <h2>
+                    Fast Cable Modelling
+                </h2>
+
+                <section>
+
+                    <h3>
+                        Overview of Cable Modelling
+                    </h3>
+                    <h6 style="position: fixed; bottom: 0%; text-align: left;">
+                        <p class="fragment fade-in" data-fragment-index="1" style="margin: 0; padding: 0;">
+                            ¹ C. Viel, « Self-management of the umbilical of a ROV for underwater exploration »
+                        </p>
+                        <p class="fragment fade-in" data-fragment-index="2" style="margin: 0; padding: 0;">
+                            ² M. Laranjeira, C. Dune, et V. Hugel, « Catenary-based visual servoing for tethered
+                            robots »
+                        </p>
+                        <p class="fragment fade-in" data-fragment-index="3" style="margin: 0; padding: 0;">
+                            ³ C. Peraud, et al, « IMU-based Monitoring of Buoy-Ballast System through Cable Dynamics
+                            Simulation »
+
+                        </p>
+                    </h6>
+
+                    <div style="display: flex; flex-direction: column; justify-content: center;">
+                        <div>
+                            <img src="./media/cable_models.png" />
+                        </div>
+                        <div style="display: flex;">
+                            <p class="fragment fade-in" data-fragment-index="1" style="padding-left: 8cm;">
+                                Constrained¹</p>
+                            <p class="fragment fade-in" data-fragment-index="2" style="padding-left: 7cm;">Static²
+                            </p>
+                            <p class="fragment fade-in" data-fragment-index="3" style="padding-left: 7.5cm;">
+                                Dynamic³</p>
+                        </div>
+                    </div>
 
                 </section>
 
                 <section>
 
-                    <h2>
-                        Fast Cable Modelling
-                    </h2>
+                    <h3>
+                        Experimental Setup
+                    </h3>
 
-                    <section>
+                    <div style="display:flex; gap:1cm; padding-top: 1cm;">
 
-                        <h3>
-                            Overview of Cable Modelling
-                        </h3>
-                        <h6 style="position: fixed; bottom: 0%; text-align: left;">
-                            <p class="fragment fade-in" data-fragment-index="1" style="margin: 0; padding: 0;">
-                                ¹ C. Viel, « Self-management of the umbilical of a ROV for underwater exploration »
-                            </p>
-                            <p class="fragment fade-in" data-fragment-index="2" style="margin: 0; padding: 0;">
-                                ² M. Laranjeira, C. Dune, et V. Hugel, « Catenary-based visual servoing for tethered
-                                robots »
-                            </p>
-                            <p class="fragment fade-in" data-fragment-index="3" style="margin: 0; padding: 0;">
-                                ³ C. Peraud, et al, « IMU-based Monitoring of Buoy-Ballast System through Cable Dynamics
-                                Simulation »
+                        <div style="flex:1 1 45%">
+                            <img width="100%" src="./media/catenary_experiment_bluerov_picture_1.jpg" />
+                        </div>
 
-                            </p>
-                        </h6>
-
-                        <div style="display: flex; flex-direction: column; justify-content: center;">
+                        <div
+                            style="flex:1 1 45%; display:grid; grid-template-columns:repeat(4, 1fr); gap:.5cm; align-content:center; font-size:60%;">
                             <div>
-                                <img src="./media/cable_models.png" />
+                                <img src="./media/cable_coaxial.jpg" style="width:100%; margin:0;">
+                                <div style="white-space: nowrap;">(1) Coaxial</div>
                             </div>
-                            <div style="display: flex;">
-                                <p class="fragment fade-in" data-fragment-index="1" style="padding-left: 8cm;">
-                                    Constrained¹</p>
-                                <p class="fragment fade-in" data-fragment-index="2" style="padding-left: 7cm;">Static²
-                                </p>
-                                <p class="fragment fade-in" data-fragment-index="3" style="padding-left: 7.5cm;">
-                                    Dynamic³</p>
+                            <div>
+                                <img src="./media/cable_four_pairs.jpg" style="width:100%; margin:0;">
+                                <div style="white-space: nowrap;">(2) Four pairs</div>
                             </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Experimental Setup
-                        </h3>
-
-                        <div style="display:flex; gap:1cm; padding-top: 1cm;">
-
-                            <div style="flex:1 1 45%">
-                                <img width="100%" src="./media/catenary_experiment_bluerov_picture_1.jpg" />
+                            <div>
+                                <img src="./media/cable_two_pairs.jpg" style="width:100%; margin:0;">
+                                <div style="white-space: nowrap;">(3) Two pairs</div>
                             </div>
-
-                            <div
-                                style="flex:1 1 45%; display:grid; grid-template-columns:repeat(4, 1fr); gap:.5cm; align-content:center; font-size:60%;">
-                                <div>
-                                    <img src="./media/cable_coaxial.jpg" style="width:100%; margin:0;">
-                                    <div style="white-space: nowrap;">(1) Coaxial</div>
-                                </div>
-                                <div>
-                                    <img src="./media/cable_four_pairs.jpg" style="width:100%; margin:0;">
-                                    <div style="white-space: nowrap;">(2) Four pairs</div>
-                                </div>
-                                <div>
-                                    <img src="./media/cable_two_pairs.jpg" style="width:100%; margin:0;">
-                                    <div style="white-space: nowrap;">(3) Two pairs</div>
-                                </div>
-                                <div>
-                                    <img src="./media/cable_floating.jpg" style="width:100%; margin:0;">
-                                    <div style="white-space: nowrap;">(4) Floating</div>
-                                </div>
-                                <div>
-                                    <img src="./media/cable_rope.jpg" style="width:100%; margin:0;">
-                                    <div style="white-space: nowrap;">(5) Rope</div>
-                                </div>
-                                <div>
-                                    <img src="./media/cable_weighted.jpg" style="width:100%; margin:0;">
-                                    <div style="white-space: nowrap;">(6) Weighted</div>
-                                </div>
-                                <div>
-                                    <img src="./media/cable_chain.jpg" style="width:100%; margin:0;">
-                                    <div style="white-space: nowrap;">(7) Chain</div>
-                                </div>
-                                <div>
-                                    <img src="./media/cable_elastic.jpg" style="width:100%; margin:0;">
-                                    <div style="white-space: nowrap;">(8) Elastic</div>
-                                </div>
+                            <div>
+                                <img src="./media/cable_floating.jpg" style="width:100%; margin:0;">
+                                <div style="white-space: nowrap;">(4) Floating</div>
                             </div>
-
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Trajectories for a single cable
-                        </h3>
-
-                        <div id="cable-6-trajectories" style="width: 100%; height: 75vh;"></div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Labelling the Data
-                        </h3>
-
-                        <div style="display:flex; flex-direction:column; align-items:center;">
-                            <div style="position: fixed; top: 35%; display:flex; align-items:center; gap:.5rem;">
-                                <video class="fragment" controls data-play-on-fragment data-fragment-index="1" loop
-                                    muted src="./media/L_dynamique6x200dis2_bassin.mp4"
-                                    style="max-height:50vh;"></video>
-                                <video class="fragment" controls data-play-on-fragment data-fragment-index="1" loop
-                                    src="./media/L_dynamique6x200dis2_qtm.mp4" style="max-height: 50vh;"></video>
+                            <div>
+                                <img src="./media/cable_rope.jpg" style="width:100%; margin:0;">
+                                <div style="white-space: nowrap;">(5) Rope</div>
+                            </div>
+                            <div>
+                                <img src="./media/cable_weighted.jpg" style="width:100%; margin:0;">
+                                <div style="white-space: nowrap;">(6) Weighted</div>
+                            </div>
+                            <div>
+                                <img src="./media/cable_chain.jpg" style="width:100%; margin:0;">
+                                <div style="white-space: nowrap;">(7) Chain</div>
+                            </div>
+                            <div>
+                                <img src="./media/cable_elastic.jpg" style="width:100%; margin:0;">
+                                <div style="white-space: nowrap;">(8) Elastic</div>
                             </div>
                         </div>
 
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Catenary Model
-                        </h3>
-
-                        <div class="fragment fade-in" data-fragment-index="0" style="display:flex; gap:1cm;">
-
-                            <div style="flex:1 1 45%">
-                                <img src="media/vertical_catenary_schematic.png">
-                            </div>
-                            <!-- ref matheus, catenary robot, -->
-                            <div style="flex:1 1 45%;">
-                                <div class="fragment fade-out" data-fragment-index="2" style="position: absolute">
-                                    <p style="text-align:left;">
-                                        Described by:
-                                    </p>
-                                    <p><!--noformat-->
-                                        $\coord{z}{v} = \frac{\cosh{(\coord{x}{v}~\catC)} - 1}{\catC}, \quad \coord{x}{v} \in \left[-\catD-\catdD,~\catD\right]$
-                                    </p><!--noformat-->
-
-                                    <ul style="text-align: left; padding-top: 1cm;">
-                                        <li>With $\catC \in
-                                            \mathbb{R}^*_+$</li>
-                                        <span class="fragment fade-in" data-fragment-index="1">
-                                            <li>Defined in the vertical
-                                                plane $\lplanefullxz{v}$</li>
-                                            <li>Homogeneous</li>
-                                            <li>Non elastic</li>
-                                            <li>Infinitely flexible
-                                            </li>
-                                            <li>Only subject to weight
-                                            </li>
-                                        </span>
-                                    </ul>
-                                </div>
-                                <div class="fragment fade-in" data-fragment-index="2" style="position: absolute">
-                                    <p style="padding-top: 5cm;">
-                                        In water, Buoyancy << Weight </p>
-                                </div>
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <div style="display:flex; gap:1cm;">
-
-                            <div style="flex:1 1 45%;">
-                                <p style="text-align:left;">
-                                    Geometric parameters are:
-                                </p>
-
-                                <ul style="text-align: left; padding-top: 1cm; font-size: 94%;">
-                                    <li>$\fvect{a}{v}$ and $\fvect{b}{v}$ the attachment points
-                                    </li>
-                                    <li>$\catL$ the length of the cable</li>
-                                    <li>$\catC$ the catenary parameter</li>
-                                    <li>$\catH$ the sag</li>
-                                    <li>$\catdH$ vertical distance between $\vect{a}$ and
-                                        $\vect{b}$</li>
-                                    <li>$\catD$ the horizontal half-distance</li>
-                                    <li>$\catdD$ the horizontal offset</li>
-                                    <li>$\catl = \catdD + 2\catD$ </li>
-                                </ul>
-                            </div>
-
-                            <div style="flex:1 1 45%">
-                                <img src="media/vertical_catenary_schematic_side_b.png">
-                            </div>
-
-                        </div>
-
-                        <div class="fragment fade-in" style="padding-top: 1cm;">
-                            Knowing $\fvect{a}{v}$ and $\fvect{b}{v}$, we can solve this equation for $\catC$:
-                            <p style="padding-top: 2cm;">
-                                $\catC{}^2\left(\catL{}^2 - \catdH{}^2\right) =
-                                4\sinh^2{\left(\frac{\catl{}\catC{}}{2}\right)}$
-                            </p>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Augmented Catenary Model
-                        </h3>
-
-                        <span class="fragment rotate" style="--rotate-angle: 35deg; visibility: visible; opacity: 1;">
-                            <img style="visibility: visible; opacity: 1;"
-                                src="media/catenary_experiment_bluerov_picture_0.png" />
-                        </span>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            $\gamma$-augmentation
-                        </h3>
-
-                        <div class="fragment fade-in" style="display:flex; gap:1cm;">
-
-                            <div style="flex:1 1 55%">
-                                <img src="media/augmented_catenary_gamma_schematic.png" />
-                            </div>
-
-                            <div style="flex:1 1 35%;">
-
-                                <p style="text-align: left;">
-                                    Define in a plane rotated by $\gamma$ around $\vect{e}$: $\lplane{\gamma}$
-                                </p>
-                                <p style="text-align: left;">
-                                    Introduced to account for sway motion along $\ldvect{y}{v}$
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            $\theta$-augmentation
-                        </h3>
-
-                        <div class="fragment fade-in" style="display:flex; gap:1cm;">
-
-                            <div style="flex:1 1 35%;">
-
-                                <p style="text-align: left;">
-                                    Define in a frame rotated by $\theta$ around $\ldvect{y}{\gamma}$:
-                                </p>
-                                <p>
-                                    $\lframefull{\theta\gamma}$
-                                </p>
-                                <p style="text-align: left;">
-                                    Introduced to account for sway motion along $\ldvect{x}{v}$
-                                </p>
-
-                            </div>
-
-                            <div style="flex:1 1 55%">
-                                <img src="media/augmented_catenary_theta_schematic.png" />
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <video class="fragment" data-play-on-fragment loop controls src="media/Catenary.mp4"
-                            style="height: 80vh;"></video>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Accuracy Metric
-                        </h3>
-
-                        <p>
-                            $\res{\theta\gamma}(\theta, \gamma) = \frac{1}{n} \sum_{k=0}^{n} \norm{\fllpoint{p}{w}{m}{k}
-                            - \fllpoint{p}{w}{\theta\gamma}{k}(\theta, \gamma)}$
-                        </p>
-
-                        <span class="fragment fade-in">
-
-                            <h3 style="padding-top: 3cm;">
-                                Computation of the augmentation parameters
-                            </h3>
-
-                            <p>
-                                $(\theta, \gamma) = \argmin_{(\theta, \gamma) \in [-\pi, \pi]^2}
-                                \res{\theta\gamma}(\theta, \gamma)$
-                            </p>
-
-                            <p class="fragment fade-in" style="padding-top: 1cm;">
-                                To asses the maximum potential accuracy of the augmented catenary model
-                            </p>
-                        </span>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Trajectory Visualization
-                        </h3>
-
-                        <p>
-                            Surge motion with the weighted cable (6)
-                            <img width="100vh" style="vertical-align: middle;" src="./media/cable_weighted.jpg" />
-                            <img width="100vh" style="vertical-align: middle;" src="./media/cable_weighted_top.jpg" />
-                        </p>
-
-                        <span>
-                            <video class="fragment" data-play-on-fragment data-fragment-index="1" controls
-                                src="media/Surge6_3D.mp4" style="height: 60vh;"></video>
-                            <video class="fragment" data-play-on-fragment data-fragment-index="1" controls
-                                src="media/Surge6_HIST.mp4" style="height: 60vh;"></video>
-                        </span>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Residuals per Cable
-                        </h3>
-
-                        <div
-                            style="display: flex; gap: 1rem; width: 100%; height: 75vh; align-items: stretch; padding-left: .5cm;">
-                            <div
-                                style="flex: 0 0 240px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 2.27cm; height: fit-content; padding-top: .4cm;">
-                                <img src="./media/cable_coaxial.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_coaxial_top.jpg"
-                                    style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_four_pairs.jpg"
-                                    style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_four_pairs_top.jpg"
-                                    style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_two_pairs.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_two_pairs_top.jpg"
-                                    style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_floating.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_floating_top.jpg"
-                                    style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_rope.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_rope_top.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_weighted.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_weighted_top.jpg"
-                                    style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_chain.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_chain_top.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_elastic.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
-                                <img src="./media/cable_elastic_top.jpg"
-                                    style="height: 2.27cm; padding: 0; margin: 0;" />
-                            </div>
-
-                            <div style="flex: 1 1 auto; min-width: 0;">
-                                <canvas id="cables-boxplot"></canvas>
-                            </div>
-                        </div>
-
-                        <aside class="notes">
-                            cable 6: x 4,6474287677 accuracy improvement
-                        </aside>
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Residual per Parameters, Two Pairs Cable (3)
-                        </h3>
-
-                        <div style="display: flex; gap: 1rem; width: 100%; height: 80vh; align-items: stretch;">
-                            <div style="flex: 1 1 auto; min-width: 0;">
-                                <canvas id="cable-3-boxplot"></canvas>
-                            </div>
-                            <div
-                                style="flex: 0 0 auto; display: flex; flex-direction: column; justify-content: flex-start;">
-                                <img src="./media/cable_two_pairs.jpg" style="height: 32vh; padding: 0; margin: 0;" />
-                                <img src="./media/cable_two_pairs_top.jpg"
-                                    style="height: 32vh; padding: 0; margin: 0;" />
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Residual per Parameters, Weighted Cable (6)
-                        </h3>
-
-                        <div style="display: flex; gap: 1rem; width: 100%; height: 80vh; align-items: stretch;">
-                            <div style="flex: 1 1 auto; min-width: 0;">
-                                <canvas id="cable-6-boxplot"></canvas>
-                            </div>
-                            <div
-                                style="flex: 0 0 auto; display: flex; flex-direction: column; justify-content: flex-start;">
-                                <img src="./media/cable_weighted.jpg" style="height: 32vh; padding: 0; margin: 0;" />
-                                <img src="./media/cable_weighted_top.jpg"
-                                    style="height: 32vh; padding: 0; margin: 0;" />
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Sequence, Surge Motion, Weighted Cable (6)
-                        </h3>
-
-                        <div class="sequence-chart">
-                            <div class="sequence-panel">
-                                <canvas id="cable-6-surge-error" role="img"></canvas>
-                            </div>
-                            <div class="sequence-panel">
-                                <canvas id="cable-6-surge-speed" role="img"></canvas>
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Comparison to a Finite Difference Model¹, Weighted Cable (6)
-                        </h3>
-                        <h6 style="position: fixed; bottom: 0%; text-align: left;">
-                            ¹ C. Peraud, M. Filliung, et al., « IMU-based Monitoring of Buoy-Ballast System through
-                            Cable Dynamics Simulation »
-                        </h6>
-
-                        <div style="display: flex; gap: 1rem; height: 60vh; width: 100%;">
-                            <div style="flex: 1 1 60%; padding-left: 5cm;">
-                                <canvas id="cable-6-boxplot-diff"></canvas>
-                            </div>
-                            <div
-                                style="flex: 0 0 15%; display: flex; flex-direction: column; justify-content: flex-start;">
-                                <img src="./media/cable_weighted.jpg" />
-                                <img src="./media/cable_weighted_top.jpg" />
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Conclusion
-                        </h3>
-
-                        <ul style="text-align: left; display: flex; flex-direction: column; gap: 20px;">
-                            <li>
-                                Experimental campaign over a variety of cables and motions
-                            </li>
-                            <li class="fragment fade-in">
-                                Augmented catenary model to account for <b>geometric deformations</b> due to dynamic
-                                effects; validated with experimental data
-                            </li>
-                            <li class="fragment fade-in">
-                                Limited to in-plane representation
-                            </li>
-                            <li class="fragment fade-in">
-                                Publications:
-                                <ul style="font-size: 80%; display: flex; flex-direction: column; gap: 10px;">
-                                    <li>
-                                        <b>M. Filliung</b> et al., « An Augmented Catenary Model for Underwater Tethered
-                                        Robots », in 2024 IEEE ICRA
-                                    </li>
-                                    <li>
-                                        C. Peraud, <b>M. Filliung</b> et al., «
-                                        IMU-based Monitoring of Buoy-Ballast System through Cable Dynamics Simulation »,
-                                        in 2024 IEEE IROS
-                                    </li>
-                                    <li>Dataset to be published</li>
-                                </ul>
-                            </li>
-                            <li class="fragment fade-in">
-                                Work in progress: Dynamic expression of the augmentation angles as a function of robot
-                                chain state
-                            </li>
-                        </ul>
-
-                    </section>
+                    </div>
 
                 </section>
 
                 <section>
 
-                    <h2>
-                        Robot Chain Control
-                    </h2>
+                    <h3>
+                        Trajectories for a single cable
+                    </h3>
 
-                    <section>
+                    <div id="cable-6-trajectories" style="width: 100%; height: 75vh;"></div>
 
-                        <div
-                            style="display:flex; justify-content:center; align-items:center; gap:1cm; padding-top: 4cm;">
-                            <div style="width: 50%;">
-                                <video class="fragment" controls data-play-on-fragment data-fragment-index="1" loop
-                                    muted src="./media/The-Catenary-Robot-Trim.mp4"></video>
-                                <p style="font-size: 70%; padding: 0; margin: 0;">D'Antonio, et al., « The Catenary
-                                    Robot: Design and Control of a Cable Propelled by Two Quadrotors », IEEE RAL
-                                </p>
-                            </div>
-                            <div style="width:40%">
-                                <video class="fragment" controls data-play-on-fragment data-fragment-index="1" loop
-                                    muted src="./media/Asservissement-visuel-trim.mp4" style="height: 50vh;"></video>
-                                <p style="font-size: 70%; padding: 0; margin: 0;">M. Laranjeira, et al., «
-                                    Catenary-based visual servoing for tethered robots », in 2017 IEEE ICRA 2017
-                                </p>
-                            </div>
+                </section>
+
+                <section>
+
+                    <h3>
+                        Labelling the Data
+                    </h3>
+
+                    <div style="display:flex; flex-direction:column; align-items:center;">
+                        <div style="position: fixed; top: 35%; display:flex; align-items:center; gap:.5rem;">
+                            <video class="fragment" controls data-play-on-fragment data-fragment-index="1" loop muted
+                                src="./media/L_dynamique6x200dis2_bassin.mp4" style="max-height:50vh;"></video>
+                            <video class="fragment" controls data-play-on-fragment data-fragment-index="1" loop
+                                src="./media/L_dynamique6x200dis2_qtm.mp4" style="max-height: 50vh;"></video>
                         </div>
+                    </div>
 
-                    </section>
+                </section>
 
-                    <section>
+                <section>
 
-                        <h3>
-                            Robot Chain Model
-                        </h3>
+                    <h3>
+                        Catenary Model
+                    </h3>
 
-                        <div class="fragment fade-in" style="display:flex; gap:1cm;">
+                    <div class="fragment fade-in" data-fragment-index="0" style="display:flex; gap:1cm;">
 
-                            <div style="flex:1 1 45%">
-                                <img src="media/robot_chain_representation.png">
-                            </div>
-
-                            <div style="flex:1 1 45%;">
-
-                                <h4>Definition</h4>
-
-                                <p style="text-align:left;">
-                                    Let the state and input vectors of a robot chain of size $n$ be defined as:
-                                </p>
-                                <p><!--noformat-->
-                                    \begin{align}
-                                        \vect{x} &= \left[\ldvect{\eta}{0}, \ldvect{\nu}{0}, \dots, \ldvect{\eta}{n-1}, \ldvect{\nu}{n-1}\right]^{\top} \\
-                                        \vect{u} &= \left[\ldvect{\tau}{0}, \dots, \ldvect{\tau}{n-1}\right]^{\top}
-                                    \end{align}
-                                </p><!--noformat-->
-
-                            </div>
-
+                        <div style="flex:1 1 45%">
+                            <img src="media/vertical_catenary_schematic.png">
                         </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Robot Dynamics¹
-                        </h3>
-                        <h6 style="position: fixed; bottom: 0%; text-align: left;">
-                            ¹ T. I. Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control. John Wiley &
-                            Sons, 2011.
-                        </h6>
-
-                        <p><!--noformat-->
-                            \begin{align} 
-                                \vect{\dot{\eta}} & = \matr{T}\left(\vect{\eta}\right) \vect{\nu} \\
-                                \lrdmatr{M}{rb} \vect{\dot{\nu}} + \lrdmatr{M}{a} \ldvect{\dot{\nu}}{r} +
-                                \lrdmatr{C}{rb}\left(\vect{\nu}\right) \vect{\nu} & +
-                                \left(\lrdmatr{C}{a}\left(\ldvect{\nu}{r}\right) +
-                                \matr{D}\left(\ldvect{\nu}{r}\right)\right) \ldvect{\nu}{r} +
-                                \vect{s}\left(\vect{\eta}\right) = \vect{\omega} + \vect{\tau} 
-                            \end{align} 
-                        </p><!--noformat-->
-
-                        <ul style="text-align: left; font-size: 90%;">
-                            <span class="fragment fade-in">
-                                <li>
-                                    $\vect{\eta} = \left[\scal{x},
-                                    \scal{y}, \scal{z}, \scal{\phi}, \scal{\theta}, \scal{\psi}\right]^{\top}$ is the
-                                    state
-                                    in the world frame $\lframe{W}$
-                                </li>
-                                <li>
-                                    $\vect{\nu} = \left[\scal{u}, \scal{v}, \scal{w}, \scal{p}, \scal{q},
-                                    \scal{r}\right]^{\top}$ is the linear and angular velocity in the body frame
-                                    $\lframe{B}$
-                                </li>
-                                <li>
-                                    $\ldvect{\nu}{r} = \vect{\nu} - \ldvect{\nu}{w}$ is the relative velocity between
-                                    the
-                                    robot and the water
-                                </li>
-                                <li>
-                                    $\matr{T}\left(\vect{\eta}\right)$ is the transformation matrix from body to world
-                                    frame
-                                </li>
-                            </span>
-                            <span class="fragment fade-in">
-                                <li>
-                                    $\lrdmatr{M}{rb}$ and $\lrdmatr{M}{a}$ are the rigid-body and added-mass inertia
-                                    matrices
-                                </li>
-                                <li>
-                                    $\lrdmatr{C}{rb}$ and $\lrdmatr{C}{a}$ are the associated Coriolis matrices
-                                </li>
-                                <li>
-                                    $\matr{D}$ is the hydrodynamic damping matrix
-                                </li>
-                            </span>
-                            <span class="fragment fade-in">
-                                <li>
-                                    $\vect{s}\left(\vect{\eta}\right)$ represents the hydrostatic restoring force
-                                </li>
-                                <li>
-                                    $\vect{\omega}$ accounts for external forces
-                                </li>
-                                <li>
-                                    $\vect{\tau}$ is the control input
-                                </li>
-                            </span>
-
-                        </ul>
-
-                    </section>
-
-                    <section>
-
-                        <p style="text-align:left;">
-                            With irrotational current and negligible Coriolis effects¹:
-                        </p>
-                        <h6 style="position: fixed; bottom: 0%; text-align: left;">
-                            ¹ T. I. Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control. John Wiley &
-                            Sons, 2011.
-                        </h6>
-
-                        <p class="fragment fade-in"><!--noformat-->
-                            \begin{align} 
-                                \vect{\dot{\eta}} & =
-                                \matr{T}\left(\vect{\eta}\right) \vect{\nu} \\ \matr{I} \vect{\dot{\nu}} +
-                                \matr{D}\left(\vect{\nu}\right) \vect{\nu} &+ \vect{s}\left(\vect{\eta}\right) =
-                                \vect{\omega} + \vect{\tau} 
-                            \end{align} 
-                        </p><!--noformat-->
-
-                        <ul style="text-align: left;">
-
-                            <li class="fragment fade-in">
-                                $\matr{I}$ denotes the generalized inertia matrix
-                            </li>
-                            <li class="fragment fade-in">
-                                $\matr{D}$ denotes the generalized damping matrix
-                            </li>
-
-                        </ul>
-
-                        <div class="fragment fade-in">
-
-                            <p style="text-align:left;">
-                                And can be rewritten as:
-                            </p>
-                            <p>
-                                <!--noformat-->
-                            \begin{align} 
-                                \begin{bmatrix}
-                                    \lrdmatr{Id}{6}  & 0         \\
-                                    0                & \matr{I} 
-                                \end{bmatrix} 
-                                \begin{bmatrix} 
-                                    \vect{\dot{\eta}} \\ 
-                                    \vect{\dot{\nu}} 
-                                \end{bmatrix} & = 
-                                \begin{bmatrix} 
-                                    0 & \matr{T}\left(\vect{\eta}\right)  \\ 
-                                    0 & - \matr{D}\left(\vect{\nu}\right) 
-                                \end{bmatrix} 
-                                \begin{bmatrix} 
-                                    \vect{\eta} \\
-                                    \vect{\nu} 
-                                \end{bmatrix} + 
-                                \begin{bmatrix} 
-                                    0                                                               \\ 
-                                    \vect{\omega} + \vect{\tau} - \vect{s}\left(\vect{\eta}\right) 
-                                \end{bmatrix} 
-                            \end{align} 
-                            <!--noformat-->
-                            </p>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Cable Model
-                        </h3>
-
-                        <div class="fragment fade-in" style="display:flex; gap:1cm;">
-
-                            <div style="flex:1 1 45%">
-                                <img src="media/vertical_catenary_schematic.png">
-                            </div>
-
-                            <div style="flex:1 1 45%;">
-                                <h4>
-                                    Catenary model
-                                </h4>
+                        <!-- ref matheus, catenary robot, -->
+                        <div style="flex:1 1 45%;">
+                            <div class="fragment fade-out" data-fragment-index="2" style="position: absolute">
                                 <p style="text-align:left;">
                                     Described by:
                                 </p>
                                 <p><!--noformat-->
-                                    $\coord{z}{v} = \frac{\cosh{(\coord{x}{v}~\catC)} - 1}{\catC}, \quad \coord{x}{v} \in \left[-\catD-\catdD,~\catD\right]$
+                                    $\coord{z}{v} = \frac{\cosh{(\coord{x}{v}~\catC)} - 1}{\catC}, \quad \coord{x}{v}
+                                    \in \left[-\catD-\catdD,~\catD\right]$
                                 </p><!--noformat-->
 
-                                <p class="fragment fade-in" style="text-align:left; padding-top: 3cm;">
-                                    Augmentation angles are not used here to focus on vertical cable clearance
-                                </p>
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Cable Model's Forces on its Endpoints
-                        </h3>
-
-                        <div class="fragment fade-in" style="display:flex; gap:1cm;">
-
-                            <div class="fragment fade-in" style="flex:1 1 45%;">
-
-                                <p style="text-align:left;">
-                                    The forces are described by:
-                                </p>
-                                <p><!--noformat-->
-                                    \begin{align}
-                                        \fldvect{\omega}{v}{a} &= 
-                                        \begin{bmatrix} 
-                                            \frac{\ldscal{\lambda}{m}\scal{g}}{\catC{}}\\ 
-                                            0 \\ 
-                                            \frac{\ldscal{\lambda}{m}\scal{g}}{\catC{}}\sinh{\left(-\catC\left(\catD+\catdD\right)\right)} 
-                                        \end{bmatrix} \\
-                                        \fldvect{\omega}{v}{b} &= 
-                                        \begin{bmatrix} 
-                                            \frac{\ldscal{\lambda}{m}\scal{g}}{\catC{}}\\ 
-                                            0 \\ 
-                                            \frac{\ldscal{\lambda}{m}\scal{g}}{\catC{}}\sinh{\left(\catC\catD\right)} 
-                                        \end{bmatrix}
-                                    \end{align}
-                                </p><!--noformat-->
-
-                                <p style="text-align: left; font-size: xx-large;">
-                                    Where $\ldscal{\lambda}{m}$ is the linear mass of the cable and $\scal{g}$ is the
-                                    gravitational acceleration
-                                </p>
-
-                            </div>
-
-                            <div style="flex:1 1 45%">
-                                <img src="media/vertical_catenary_forces.png">
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Robot Chain Model
-                        </h3>
-
-                        <div style="display:flex; gap:1cm;">
-
-                            <div style="flex:1 1 45%">
-                                <img src="media/robot_chain_representation.png">
-                            </div>
-
-                            <div style="flex:1 1 45%;">
-
-                                <h4>Definition</h4>
-
-                                <p style="text-align:left;">
-                                    Let the state and input vectors of a robot chain of size $n$ be defined as:
-                                </p>
-                                <p><!--noformat-->
-                                    \begin{align}
-                                        \vect{x} &= \left[\ldvect{\eta}{0}, \ldvect{\nu}{0}, \dots, \ldvect{\eta}{n-1}, \ldvect{\nu}{n-1}\right]^{\top} \\
-                                        \vect{u} &= \left[\ldvect{\tau}{0}, \dots, \ldvect{\tau}{n-1}\right]^{\top}
-                                    \end{align}
-                                </p><!--noformat-->
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Simulation Setup
-                        </h3>
-
-                        <div class="fragment fade-in" style="display:flex; gap:1cm;">
-
-                            <div style="flex:1 1 45%">
-                                <img src="media/mpc_simulation_tank.png">
-                            </div>
-
-                            <div style="flex:1 1 45%;">
-
-                                <h4>Scenario</h4>
-
-                                <ul style="text-align: left;">
-                                    <li>
-                                        4 robot chain system
-                                    </li>
-                                    <li class="fragment fade-in">
-                                        Tailored environment and trajectory
-                                    </li>
-                                    <li class="fragment fade-in">
-                                        Under actuated robots:
-                                        <ul style="font-size: 90%;">
-                                            <li>
-                                                ROVs with linear and yaw actuation
-                                            </li>
-                                            <li>
-                                                USV with forward and yaw actuation
-                                            </li>
-                                        </ul>
-                                    </li>
+                                <ul style="text-align: left; padding-top: 1cm;">
+                                    <li>With $\catC \in
+                                        \mathbb{R}^*_+$</li>
+                                    <span class="fragment fade-in" data-fragment-index="1">
+                                        <li>Defined in the vertical
+                                            plane $\lplanefullxz{v}$</li>
+                                        <li>Homogeneous</li>
+                                        <li>Non elastic</li>
+                                        <li>Infinitely flexible
+                                        </li>
+                                        <li>Only subject to weight
+                                        </li>
+                                    </span>
                                 </ul>
-
-                                <h4 class="fragment fade-in" style="padding-top: 0cm;">
-                                    Runs
-                                </h4>
-
-                                <ul style="text-align: left;">
-                                    <li class="fragment fade-in">Peer-to-peer reactive controller</li>
-                                    <li class="fragment fade-in">
-                                        Path planning
-                                        <ul style="text-align: left; font-size: 90%;">
-                                            <li>Systematic replanning</li>
-                                            <li class="fragment fade-in">Replanning after time or error limit</li>
-                                        </ul>
-                                    </li>
-                                    <li class="fragment fade-in">
-                                        Model predictive control
-                                    </li>
-                                </ul>
-
                             </div>
-
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Reactive Control
-                        </h3>
-
-                        <p style="text-align: left;">
-                            The visual-servoing inspired¹ control is:
-                        </p>
-                        <h6 style="position: fixed; bottom: 0%; text-align: left;">
-                            ¹ M. L. Moreira, « Visual servoing on deformable objects: an application to tether shape
-                            control », PhD Thesis, Université de Toulon, 2019. <a
-                                href="https://theses.hal.science/tel-02534996">https://theses.hal.science/tel-02534996</a>
-                        </h6>
-
-                        <p><!--noformat-->
-                            \begin{align}
-                                \ldvect{v}{i+1} = - \lambda \lrumatr{L}{\dagger} \left(
-                                \ldvect{s}{i+1} - \luvect{s}{\text{target}}
-                                \right)
-                                \end{align}
-                        </p><!--noformat-->
-
-                        <p style="text-align: left;">
-                            With the feature between robots $i$ and $i+1$:
-                        </p>
-                        <p><!--noformat-->
-                            \begin{align}
-                                \ldvect{s}{i(i+1)} = \left[\frac{\ldscal{H}{i(i+1)}}{\ldscal{H}{\text{max}}}, \sin{\scal{\alpha}}, \frac{\ldscal{\Delta H}{i(i+1)} + \ldscal{\Delta H}{\text{max}}}{2\ldscal{\Delta H}{\text{max}}}\right]
-                            \end{align}
-                        </p><!--noformat-->
-
-                            <img class="fragment fade-in-then-out"
-                                style="position: absolute; background-color: white; left: 25%; top: 25%;"
-                                src="./media/vertical_catenary_schematic.png" />
-
-                        <p class="fragment fade-in" style="text-align: left;">
-                            Robot $i+1$ has no consideration for robots other than its leader: robot $i$
-                        </p>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Path Planning
-                        </h3>
-
-                        <p style="text-align: left;">
-                            The optimal path is:
-                        </p>
-
-                        <p><!--noformat-->
-                            \begin{align}
-                                \vect{p} = \argmin{\lures{h}{\top} \matr{P} \res{h}
-                                + \frac{1}{\mpch{}}\sum_{k=0}^{\mpch{}-1}{\lures{k}{\top} \matr{Q} \res{k}  + o\left(\ldvect{x}{k}, \ldvect{u}{k}\right)}}
-                            \end{align}
-                        </p><!--noformat-->
-
-                        <div class="fragment fade-in" data-fragment-index="1" style="position: absolute;">
-                            <div class="fragment fade-out" data-fragment-index="5" style="position: absolute;">
-
-                                <p style="text-align: left;">
-                                    With:
-                                </p>
-                                <ul style="text-align: left; white-space: nowrap;">
-                                    <li class="fragment fade-in" data-fragment-index="1">
-                                        $\vect{p}=\left(\ldvect{x}{0}, \dots,\ldvect{x}{n}\right)$ the optimized path
-                                    </li>
-                                    <li class="fragment fade-in" data-fragment-index="2">
-                                        $\res{k} = \ldvect{x}{k}-\llvect{x}{\text{target}}{k}$ the error at step $k$
-                                    </li>
-                                    <li class="fragment fade-in" data-fragment-index="3">
-                                        $\matr{P}$ and $\matr{Q}$ weighting matrices
-                                    </li>
-                                    <li class="fragment fade-in" data-fragment-index="4">
-                                        $o(\ldvect{x}{k}, \ldvect{u}{k})$ an objective function
-                                    </li>
-                                </ul>
-
+                            <div class="fragment fade-in" data-fragment-index="2" style="position: absolute">
+                                <p style="padding-top: 5cm;">
+                                    In water, Buoyancy << Weight </p>
                             </div>
                         </div>
 
-                        <div class="fragment fade-in" data-fragment-index="5" style="position: absolute;">
-                            <p style="text-align: left;">
-                                Considering constraints on:
-                            </p>
-                            <ul style="text-align: left;">
-                                <li>
-                                    Cable's distance to the seabed and the surface
-                                </li>
-                                <li class="fragment fade-in" data-fragment-index="6">
-                                    Inter-robot distance
-                                </li>
-                                <li class="fragment fade-in" data-fragment-index="7">
-                                    Robot's speed
-                                </li>
-                            </ul>
-
-                        </div>
-
-                        <p class="fragment fade-in-then-out"
-                            style="position: absolute; padding-top: 9cm; left: 50%; transform: translateX(-50%); white-space: nowrap;"
-                            data-fragment-index="8">
-                            Path is tracked with a PID controller
-                        </p>
-                        <p class="fragment fade-in"
-                            style="position: absolute; padding-top: 9cm; left: 50%; transform: translateX(-50%); white-space: nowrap;"
-                            data-fragment-index="9">
-                            Path is re-planned using varrying criteria: time, deviation, etc.
-                        </p>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Model Predictive Control
-                        </h3>
-
-                        <p style="text-align: left;">
-                            The optimal control is:
-                        </p>
-
-                        <p><!--noformat-->
-                            \begin{align}
-                                \vect{u} = \argmin{\lures{h}{\top} \matr{P} \res{h}
-                                + \frac{1}{\mpch{}}\sum_{k=0}^{\mpch{}-1}{\lures{k}{\top} \matr{Q} \res{k}
-                                + \Delta \llvect{u}{\top}{k} \matr{R} \Delta \ldvect{u}{k} + o\left(\ldvect{x}{k}, \ldvect{u}{k}\right)}}
-                            \end{align}
-                        </p><!--noformat-->
-
-                        <div class="fragment fade-in" data-fragment-index="1" style="position: absolute;">
-                            <div class="fragment fade-out" data-fragment-index="6" style="position: absolute;">
-
-                                <p style="text-align: left;">
-                                    With:
-                                </p>
-                                <ul style="text-align: left; white-space: nowrap;">
-                                    <li class="fragment fade-in" data-fragment-index="1">
-                                        $\vect{u}=\left(\ldvect{u}{0}, \dots, \ldvect{u}{h}\right)$ the optimized
-                                        control sequence
-                                    </li>
-                                    <li class="fragment fade-in" data-fragment-index="2">
-                                        $\res{k} = \ldvect{x}{k}-\llvect{x}{\text{target}}{k}$ the error at step $k$
-                                    </li>
-                                    <li class="fragment fade-in" data-fragment-index="3">
-                                        $\Delta \ldvect{u}{k} = \ldvect{u}{k} - \ldvect{u}{k-1}$ the incremental control
-                                        at step $k$
-                                    </li>
-                                    <li class="fragment fade-in" data-fragment-index="4">
-                                        $\matr{P}$, $\matr{Q}$ and $\matr{R}$ weighting matrices
-                                    </li>
-                                    <li class="fragment fade-in" data-fragment-index="5">
-                                        $o(\ldvect{x}{k}, \ldvect{u}{k})$ an objective function
-                                    </li>
-                                </ul>
-
-                            </div>
-                        </div>
-
-                        <div class="fragment fade-in" data-fragment-index="6" style="position: absolute;">
-                            <p style="text-align: left;">
-                                Considering constraints on:
-                            </p>
-                            <ul style="text-align: left;">
-                                <li>
-                                    Cable's distance to the seabed and the surface
-                                </li>
-                                <li class="fragment fade-in">
-                                    Inter-robot distance
-                                </li>
-                                <li class="fragment fade-in">
-                                    Robot's speed
-                                </li>
-                                <li class="fragment fade-in">
-                                    Robot's actuation
-                                </li>
-                            </ul>
-
-                        </div>
-
-                        <p class="fragment fade-in" style="padding-top: 9cm;">
-                            $\ldvect{u}{0}$ is used and the problem is solved again
-                        </p>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Simulation Setup
-                        </h3>
-
-                        <div style="display:flex; gap:1cm;">
-
-                            <div style="flex:1 1 45%">
-                                <img src="media/mpc_simulation_tank.png">
-                            </div>
-
-                            <div style="flex:1 1 45%;">
-
-                                <h4>Scenario</h4>
-
-                                <ul style="text-align: left;">
-                                    <li>
-                                        4 robot chain system
-                                    </li>
-                                    <li>
-                                        Tailored environment and trajectory
-                                    </li>
-                                    <li>
-                                        Under actuated robots:
-                                        <ul style="font-size: 90%;">
-                                            <li>
-                                                ROVs with linear and yaw actuation
-                                            </li>
-                                            <li>
-                                                USV with forward and yaw actuation
-                                            </li>
-                                        </ul>
-                                    </li>
-                                </ul>
-
-                                <h4 style="padding-top: 0cm;">
-                                    Runs
-                                </h4>
-
-                                <ul style="text-align: left;">
-                                    <li>Peer-to-peer reactive controller</li>
-                                    <li>
-                                        Path planning
-                                        <ul style="text-align: left; font-size: 90%;">
-                                            <li>Systematic replanning</li>
-                                            <li>Replanning after time or error limit</li>
-                                        </ul>
-                                    </li>
-                                    <li>
-                                        Model predictive control
-                                    </li>
-                                </ul>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Model Predictive Control
-                        </h3>
-
-                        <video class="fragment" data-play-on-fragment controls src="media/MPC.mp4"
-                            style="height: 75vh;"></video>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Comparisons, Leader Tracking Error
-                        </h3>
-
-                        <div class="sequence-chart">
-                            <div class="sequence-panel">
-                                <canvas id="tracking-error" role="img"
-                                    aria-label="Norm of the position tracking error across experiments"></canvas>
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Comparisons, Lowest Point Constraint
-                        </h3>
-
-                        <div class="sequence-chart">
-                            <div class="sequence-panel">
-                                <canvas id="lowest-point-constraint" role="img"
-                                    aria-label="Lowest point distance to the seafloor across experiments"></canvas>
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Comparisons, Inter-Robot Distance Constraint
-                        </h3>
-
-                        <div class="sequence-chart">
-                            <div class="sequence-panel">
-                                <canvas id="inter-robot-constraint" role="img"
-                                    aria-label="Inter-robot distances and constraints across experiments"></canvas>
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>
-                            Results: Comparisons, Compute times
-                        </h3>
-
-                        <div class="sequence-chart">
-                            <div class="sequence-panel">
-                                <canvas id="compute-times" role="img"
-                                    aria-label="Compute times and horizon depth across experiments"></canvas>
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-
-                        <h3>Towards Experiments</h3>
-
-                        <div style="display:flex; flex-direction:column; align-items:center;">
-                            <div style="position: fixed; top: 20%; display:flex; align-items:center; gap:.5rem;">
-                                <img src="media/mpc_experiment_rovs.jpg" style="max-height: 65vh;">
-                                <img class="fragment fade-in" src="media/mpc_experiment_robot_in_pool.png" style="max-height: 65vh;">
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section>
-                        <h3>
-                            Experiment Coverage
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_coverage.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment Coverage">
-                        </div>
-                    </section>
+                    </div>
 
                 </section>
 
                 <section>
 
-                    <h2>
-                        Conclusion and Perspectives
-                    </h2>
+                    <div style="display:flex; gap:1cm;">
 
-                    <div style="text-align: left; display: flex; gap: 1cm;">
-                        <div
-                            style="flex: 1 1 50%; border: 1mm solid black; border-radius: 1cm; background-color: rgba(0, 0, 255, 0.5);">
-                            <h3 style="text-align: center;">
-                                Contributions
-                            </h3>
-                            <ul style="padding-bottom: 1cm;">
-                                <span class="fragment fade-in">
-                                    <li>
-                                        Dataset for Underwater Cables Shape
-                                    </li>
-                                    <li>
-                                        Augmented Catenary Model
-                                    </li>
-                                    <li>
-                                        Preliminary Work on Augmentation Parameters Dynamics
-                                    </li>
-                                    <hr style="border: none; border-top: 2px solid black; margin-right: 1cm;">
-                                </span>
-                                <span class="fragment fade-in">
-                                    <li>
-                                        Unified Dynamic Model and Constraints for the Robot Chain
-                                    </li>
-                                    <li>
-                                        Comparative Study of Control Strategies in Simulation
-                                    </li>
-                                    <li>
-                                        Preliminary Work on Experimental Applications
-                                    </li>
-                                </span>
+                        <div style="flex:1 1 45%;">
+                            <p style="text-align:left;">
+                                Geometric parameters are:
+                            </p>
+
+                            <ul style="text-align: left; padding-top: 1cm; font-size: 94%;">
+                                <li>$\fvect{a}{v}$ and $\fvect{b}{v}$ the attachment points
+                                </li>
+                                <li>$\catL$ the length of the cable</li>
+                                <li>$\catC$ the catenary parameter</li>
+                                <li>$\catH$ the sag</li>
+                                <li>$\catdH$ vertical distance between $\vect{a}$ and
+                                    $\vect{b}$</li>
+                                <li>$\catD$ the horizontal half-distance</li>
+                                <li>$\catdD$ the horizontal offset</li>
+                                <li>$\catl = \catdD + 2\catD$ </li>
                             </ul>
                         </div>
+
+                        <div style="flex:1 1 45%">
+                            <img src="media/vertical_catenary_schematic_side_b.png">
+                        </div>
+
+                    </div>
+
+                    <div class="fragment fade-in" style="padding-top: 1cm;">
+                        Knowing $\fvect{a}{v}$ and $\fvect{b}{v}$, we can solve this equation for $\catC$:
+                        <p style="padding-top: 2cm;">
+                            $\catC{}^2\left(\catL{}^2 - \catdH{}^2\right) =
+                            4\sinh^2{\left(\frac{\catl{}\catC{}}{2}\right)}$
+                        </p>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Augmented Catenary Model
+                    </h3>
+
+                    <span class="fragment rotate" style="--rotate-angle: 35deg; visibility: visible; opacity: 1;">
+                        <img style="visibility: visible; opacity: 1;"
+                            src="media/catenary_experiment_bluerov_picture_0.png" />
+                    </span>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        $\gamma$-augmentation
+                    </h3>
+
+                    <div class="fragment fade-in" style="display:flex; gap:1cm;">
+
+                        <div style="flex:1 1 55%">
+                            <img src="media/augmented_catenary_gamma_schematic.png" />
+                        </div>
+
+                        <div style="flex:1 1 35%;">
+
+                            <p style="text-align: left;">
+                                Define in a plane rotated by $\gamma$ around $\vect{e}$: $\lplane{\gamma}$
+                            </p>
+                            <p style="text-align: left;">
+                                Introduced to account for sway motion along $\ldvect{y}{v}$
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        $\theta$-augmentation
+                    </h3>
+
+                    <div class="fragment fade-in" style="display:flex; gap:1cm;">
+
+                        <div style="flex:1 1 35%;">
+
+                            <p style="text-align: left;">
+                                Define in a frame rotated by $\theta$ around $\ldvect{y}{\gamma}$:
+                            </p>
+                            <p>
+                                $\lframefull{\theta\gamma}$
+                            </p>
+                            <p style="text-align: left;">
+                                Introduced to account for sway motion along $\ldvect{x}{v}$
+                            </p>
+
+                        </div>
+
+                        <div style="flex:1 1 55%">
+                            <img src="media/augmented_catenary_theta_schematic.png" />
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <video class="fragment" data-play-on-fragment loop controls src="media/Catenary.mp4"
+                        style="height: 80vh;"></video>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Accuracy Metric
+                    </h3>
+
+                    <p>
+                        $\res{\theta\gamma}(\theta, \gamma) = \frac{1}{n} \sum_{k=0}^{n} \norm{\fllpoint{p}{w}{m}{k}
+                        - \fllpoint{p}{w}{\theta\gamma}{k}(\theta, \gamma)}$
+                    </p>
+
+                    <span class="fragment fade-in">
+
+                        <h3 style="padding-top: 3cm;">
+                            Computation of the augmentation parameters
+                        </h3>
+
+                        <p>
+                            $(\theta, \gamma) = \argmin_{(\theta, \gamma) \in [-\pi, \pi]^2}
+                            \res{\theta\gamma}(\theta, \gamma)$
+                        </p>
+
+                        <p class="fragment fade-in" style="padding-top: 1cm;">
+                            To asses the maximum potential accuracy of the augmented catenary model
+                        </p>
+                    </span>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Trajectory Visualization
+                    </h3>
+
+                    <p>
+                        Surge motion with the weighted cable (6)
+                        <img width="100vh" style="vertical-align: middle;" src="./media/cable_weighted.jpg" />
+                        <img width="100vh" style="vertical-align: middle;" src="./media/cable_weighted_top.jpg" />
+                    </p>
+
+                    <span>
+                        <video class="fragment" data-play-on-fragment data-fragment-index="1" controls
+                            src="media/Surge6_3D.mp4" style="height: 60vh;"></video>
+                        <video class="fragment" data-play-on-fragment data-fragment-index="1" controls
+                            src="media/Surge6_HIST.mp4" style="height: 60vh;"></video>
+                    </span>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Residuals per Cable
+                    </h3>
+
+                    <div
+                        style="display: flex; gap: 1rem; width: 100%; height: 75vh; align-items: stretch; padding-left: .5cm;">
                         <div
-                            style="flex: 1 1 50%; border: 1mm solid black; border-radius: 1cm; background-color: rgba(0, 255, 0, 0.5);">
-                            <h3 style="text-align: center;">
-                                Perspectives
-                            </h3>
-                            <ul style="padding-bottom: 1cm;">
-                                <span class="fragment fade-in">
-                                    <li>
-                                        Experimental Study of Simulation-Tested Control Strategies
-                                    </li>
-                                    <li>
-                                        Dynamic Expression of Augmentation Parameters
-                                    </li>
-                                    <hr style="border: none; border-top: 2px solid black; margin-right: 1cm;">
-                                </span>
-                                <span class="fragment fade-in">
-                                    <li>
-                                        Use Chain of Robots specific localization
-                                    </li>
-                                    <li>
-                                        Design Robot Tether for use with the Catenary Model
-                                    </li>
-                                </span>
+                            style="flex: 0 0 240px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 2.27cm; height: fit-content; padding-top: .4cm;">
+                            <img src="./media/cable_coaxial.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_coaxial_top.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_four_pairs.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_four_pairs_top.jpg"
+                                style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_two_pairs.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_two_pairs_top.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_floating.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_floating_top.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_rope.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_rope_top.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_weighted.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_weighted_top.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_chain.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_chain_top.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_elastic.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                            <img src="./media/cable_elastic_top.jpg" style="height: 2.27cm; padding: 0; margin: 0;" />
+                        </div>
+
+                        <div style="flex: 1 1 auto; min-width: 0;">
+                            <canvas id="cables-boxplot"></canvas>
+                        </div>
+                    </div>
+
+                    <aside class="notes">
+                        cable 6: x 4,6474287677 accuracy improvement
+                    </aside>
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Residual per Parameters, Two Pairs Cable (3)
+                    </h3>
+
+                    <div style="display: flex; gap: 1rem; width: 100%; height: 80vh; align-items: stretch;">
+                        <div style="flex: 1 1 auto; min-width: 0;">
+                            <canvas id="cable-3-boxplot"></canvas>
+                        </div>
+                        <div
+                            style="flex: 0 0 auto; display: flex; flex-direction: column; justify-content: flex-start;">
+                            <img src="./media/cable_two_pairs.jpg" style="height: 32vh; padding: 0; margin: 0;" />
+                            <img src="./media/cable_two_pairs_top.jpg" style="height: 32vh; padding: 0; margin: 0;" />
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Residual per Parameters, Weighted Cable (6)
+                    </h3>
+
+                    <div style="display: flex; gap: 1rem; width: 100%; height: 80vh; align-items: stretch;">
+                        <div style="flex: 1 1 auto; min-width: 0;">
+                            <canvas id="cable-6-boxplot"></canvas>
+                        </div>
+                        <div
+                            style="flex: 0 0 auto; display: flex; flex-direction: column; justify-content: flex-start;">
+                            <img src="./media/cable_weighted.jpg" style="height: 32vh; padding: 0; margin: 0;" />
+                            <img src="./media/cable_weighted_top.jpg" style="height: 32vh; padding: 0; margin: 0;" />
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Sequence, Surge Motion, Weighted Cable (6)
+                    </h3>
+
+                    <div class="sequence-chart">
+                        <div class="sequence-panel">
+                            <canvas id="cable-6-surge-error" role="img"></canvas>
+                        </div>
+                        <div class="sequence-panel">
+                            <canvas id="cable-6-surge-speed" role="img"></canvas>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Comparison to a Finite Difference Model¹, Weighted Cable (6)
+                    </h3>
+                    <h6 style="position: fixed; bottom: 0%; text-align: left;">
+                        ¹ C. Peraud, M. Filliung, et al., « IMU-based Monitoring of Buoy-Ballast System through
+                        Cable Dynamics Simulation »
+                    </h6>
+
+                    <div style="display: flex; gap: 1rem; height: 60vh; width: 100%;">
+                        <div style="flex: 1 1 60%; padding-left: 5cm;">
+                            <canvas id="cable-6-boxplot-diff"></canvas>
+                        </div>
+                        <div style="flex: 0 0 15%; display: flex; flex-direction: column; justify-content: flex-start;">
+                            <img src="./media/cable_weighted.jpg" />
+                            <img src="./media/cable_weighted_top.jpg" />
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Conclusion
+                    </h3>
+
+                    <ul style="text-align: left; display: flex; flex-direction: column; gap: 20px;">
+                        <li>
+                            Experimental campaign over a variety of cables and motions
+                        </li>
+                        <li class="fragment fade-in">
+                            Augmented catenary model to account for <b>geometric deformations</b> due to dynamic
+                            effects; validated with experimental data
+                        </li>
+                        <li class="fragment fade-in">
+                            Limited to in-plane representation
+                        </li>
+                        <li class="fragment fade-in">
+                            Publications:
+                            <ul style="font-size: 80%; display: flex; flex-direction: column; gap: 10px;">
+                                <li>
+                                    <b>M. Filliung</b> et al., « An Augmented Catenary Model for Underwater Tethered
+                                    Robots », in 2024 IEEE ICRA
+                                </li>
+                                <li>
+                                    C. Peraud, <b>M. Filliung</b> et al., «
+                                    IMU-based Monitoring of Buoy-Ballast System through Cable Dynamics Simulation »,
+                                    in 2024 IEEE IROS
+                                </li>
+                                <li>Dataset to be published</li>
                             </ul>
+                        </li>
+                        <li class="fragment fade-in">
+                            Work in progress: Dynamic expression of the augmentation angles as a function of robot
+                            chain state
+                        </li>
+                    </ul>
+
+                </section>
+
+            </section>
+
+            <section>
+
+                <h2>
+                    Robot Chain Control
+                </h2>
+
+                <section>
+
+                    <div style="display:flex; justify-content:center; align-items:center; gap:1cm; padding-top: 4cm;">
+                        <div style="width: 50%;">
+                            <video class="fragment" controls data-play-on-fragment data-fragment-index="1" loop muted
+                                src="./media/The-Catenary-Robot-Trim.mp4"></video>
+                            <p style="font-size: 70%; padding: 0; margin: 0;">D'Antonio, et al., « The Catenary
+                                Robot: Design and Control of a Cable Propelled by Two Quadrotors », IEEE RAL
+                            </p>
+                        </div>
+                        <div style="width:40%">
+                            <video class="fragment" controls data-play-on-fragment data-fragment-index="1" loop muted
+                                src="./media/Asservissement-visuel-trim.mp4" style="height: 50vh;"></video>
+                            <p style="font-size: 70%; padding: 0; margin: 0;">M. Laranjeira, et al., «
+                                Catenary-based visual servoing for tethered robots », in 2017 IEEE ICRA 2017
+                            </p>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Robot Chain Model
+                    </h3>
+
+                    <div class="fragment fade-in" style="display:flex; gap:1cm;">
+
+                        <div style="flex:1 1 45%">
+                            <img src="media/robot_chain_representation.png">
+                        </div>
+
+                        <div style="flex:1 1 45%;">
+
+                            <h4>Definition</h4>
+
+                            <p style="text-align:left;">
+                                Let the state and input vectors of a robot chain of size $n$ be defined as:
+                            </p>
+                            <p><!--noformat-->
+                                \begin{align}
+                                \vect{x} &= \left[\ldvect{\eta}{0}, \ldvect{\nu}{0}, \dots, \ldvect{\eta}{n-1},
+                                \ldvect{\nu}{n-1}\right]^{\top} \\
+                                \vect{u} &= \left[\ldvect{\tau}{0}, \dots, \ldvect{\tau}{n-1}\right]^{\top}
+                                \end{align}
+                            </p><!--noformat-->
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Robot Dynamics¹
+                    </h3>
+                    <h6 style="position: fixed; bottom: 0%; text-align: left;">
+                        ¹ T. I. Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control. John Wiley &
+                        Sons, 2011.
+                    </h6>
+
+                    <p><!--noformat-->
+                        \begin{align}
+                        \vect{\dot{\eta}} & = \matr{T}\left(\vect{\eta}\right) \vect{\nu} \\
+                        \lrdmatr{M}{rb} \vect{\dot{\nu}} + \lrdmatr{M}{a} \ldvect{\dot{\nu}}{r} +
+                        \lrdmatr{C}{rb}\left(\vect{\nu}\right) \vect{\nu} & +
+                        \left(\lrdmatr{C}{a}\left(\ldvect{\nu}{r}\right) +
+                        \matr{D}\left(\ldvect{\nu}{r}\right)\right) \ldvect{\nu}{r} +
+                        \vect{s}\left(\vect{\eta}\right) = \vect{\omega} + \vect{\tau}
+                        \end{align}
+                    </p><!--noformat-->
+
+                    <ul style="text-align: left; font-size: 90%;">
+                        <span class="fragment fade-in">
+                            <li>
+                                $\vect{\eta} = \left[\scal{x},
+                                \scal{y}, \scal{z}, \scal{\phi}, \scal{\theta}, \scal{\psi}\right]^{\top}$ is the
+                                state
+                                in the world frame $\lframe{W}$
+                            </li>
+                            <li>
+                                $\vect{\nu} = \left[\scal{u}, \scal{v}, \scal{w}, \scal{p}, \scal{q},
+                                \scal{r}\right]^{\top}$ is the linear and angular velocity in the body frame
+                                $\lframe{B}$
+                            </li>
+                            <li>
+                                $\ldvect{\nu}{r} = \vect{\nu} - \ldvect{\nu}{w}$ is the relative velocity between
+                                the
+                                robot and the water
+                            </li>
+                            <li>
+                                $\matr{T}\left(\vect{\eta}\right)$ is the transformation matrix from body to world
+                                frame
+                            </li>
+                        </span>
+                        <span class="fragment fade-in">
+                            <li>
+                                $\lrdmatr{M}{rb}$ and $\lrdmatr{M}{a}$ are the rigid-body and added-mass inertia
+                                matrices
+                            </li>
+                            <li>
+                                $\lrdmatr{C}{rb}$ and $\lrdmatr{C}{a}$ are the associated Coriolis matrices
+                            </li>
+                            <li>
+                                $\matr{D}$ is the hydrodynamic damping matrix
+                            </li>
+                        </span>
+                        <span class="fragment fade-in">
+                            <li>
+                                $\vect{s}\left(\vect{\eta}\right)$ represents the hydrostatic restoring force
+                            </li>
+                            <li>
+                                $\vect{\omega}$ accounts for external forces
+                            </li>
+                            <li>
+                                $\vect{\tau}$ is the control input
+                            </li>
+                        </span>
+
+                    </ul>
+
+                </section>
+
+                <section>
+
+                    <p style="text-align:left;">
+                        With irrotational current and negligible Coriolis effects¹:
+                    </p>
+                    <h6 style="position: fixed; bottom: 0%; text-align: left;">
+                        ¹ T. I. Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control. John Wiley &
+                        Sons, 2011.
+                    </h6>
+
+                    <p class="fragment fade-in"><!--noformat-->
+                        \begin{align}
+                        \vect{\dot{\eta}} & =
+                        \matr{T}\left(\vect{\eta}\right) \vect{\nu} \\ \matr{I} \vect{\dot{\nu}} +
+                        \matr{D}\left(\vect{\nu}\right) \vect{\nu} &+ \vect{s}\left(\vect{\eta}\right) =
+                        \vect{\omega} + \vect{\tau}
+                        \end{align}
+                    </p><!--noformat-->
+
+                    <ul style="text-align: left;">
+
+                        <li class="fragment fade-in">
+                            $\matr{I}$ denotes the generalized inertia matrix
+                        </li>
+                        <li class="fragment fade-in">
+                            $\matr{D}$ denotes the generalized damping matrix
+                        </li>
+
+                    </ul>
+
+                    <div class="fragment fade-in">
+
+                        <p style="text-align:left;">
+                            And can be rewritten as:
+                        </p>
+                        <p>
+                            <!--noformat-->
+                            \begin{align}
+                            \begin{bmatrix}
+                            \lrdmatr{Id}{6} & 0 \\
+                            0 & \matr{I}
+                            \end{bmatrix}
+                            \begin{bmatrix}
+                            \vect{\dot{\eta}} \\
+                            \vect{\dot{\nu}}
+                            \end{bmatrix} & =
+                            \begin{bmatrix}
+                            0 & \matr{T}\left(\vect{\eta}\right) \\
+                            0 & - \matr{D}\left(\vect{\nu}\right)
+                            \end{bmatrix}
+                            \begin{bmatrix}
+                            \vect{\eta} \\
+                            \vect{\nu}
+                            \end{bmatrix} +
+                            \begin{bmatrix}
+                            0 \\
+                            \vect{\omega} + \vect{\tau} - \vect{s}\left(\vect{\eta}\right)
+                            \end{bmatrix}
+                            \end{align}
+                            <!--noformat-->
+                        </p>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Cable Model
+                    </h3>
+
+                    <div class="fragment fade-in" style="display:flex; gap:1cm;">
+
+                        <div style="flex:1 1 45%">
+                            <img src="media/vertical_catenary_schematic.png">
+                        </div>
+
+                        <div style="flex:1 1 45%;">
+                            <h4>
+                                Catenary model
+                            </h4>
+                            <p style="text-align:left;">
+                                Described by:
+                            </p>
+                            <p><!--noformat-->
+                                $\coord{z}{v} = \frac{\cosh{(\coord{x}{v}~\catC)} - 1}{\catC}, \quad \coord{x}{v} \in
+                                \left[-\catD-\catdD,~\catD\right]$
+                            </p><!--noformat-->
+
+                            <p class="fragment fade-in" style="text-align:left; padding-top: 3cm;">
+                                Augmentation angles are not used here to focus on vertical cable clearance
+                            </p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Cable Model's Forces on its Endpoints
+                    </h3>
+
+                    <div class="fragment fade-in" style="display:flex; gap:1cm;">
+
+                        <div class="fragment fade-in" style="flex:1 1 45%;">
+
+                            <p style="text-align:left;">
+                                The forces are described by:
+                            </p>
+                            <p><!--noformat-->
+                                \begin{align}
+                                \fldvect{\omega}{v}{a} &=
+                                \begin{bmatrix}
+                                \frac{\ldscal{\lambda}{m}\scal{g}}{\catC{}}\\
+                                0 \\
+                                \frac{\ldscal{\lambda}{m}\scal{g}}{\catC{}}\sinh{\left(-\catC\left(\catD+\catdD\right)\right)}
+                                \end{bmatrix} \\
+                                \fldvect{\omega}{v}{b} &=
+                                \begin{bmatrix}
+                                \frac{\ldscal{\lambda}{m}\scal{g}}{\catC{}}\\
+                                0 \\
+                                \frac{\ldscal{\lambda}{m}\scal{g}}{\catC{}}\sinh{\left(\catC\catD\right)}
+                                \end{bmatrix}
+                                \end{align}
+                            </p><!--noformat-->
+
+                            <p style="text-align: left; font-size: xx-large;">
+                                Where $\ldscal{\lambda}{m}$ is the linear mass of the cable and $\scal{g}$ is the
+                                gravitational acceleration
+                            </p>
+
+                        </div>
+
+                        <div style="flex:1 1 45%">
+                            <img src="media/vertical_catenary_forces.png">
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Robot Chain Model
+                    </h3>
+
+                    <div style="display:flex; gap:1cm;">
+
+                        <div style="flex:1 1 45%">
+                            <img src="media/robot_chain_representation.png">
+                        </div>
+
+                        <div style="flex:1 1 45%;">
+
+                            <h4>Definition</h4>
+
+                            <p style="text-align:left;">
+                                Let the state and input vectors of a robot chain of size $n$ be defined as:
+                            </p>
+                            <p><!--noformat-->
+                                \begin{align}
+                                \vect{x} &= \left[\ldvect{\eta}{0}, \ldvect{\nu}{0}, \dots, \ldvect{\eta}{n-1},
+                                \ldvect{\nu}{n-1}\right]^{\top} \\
+                                \vect{u} &= \left[\ldvect{\tau}{0}, \dots, \ldvect{\tau}{n-1}\right]^{\top}
+                                \end{align}
+                            </p><!--noformat-->
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Simulation Setup
+                    </h3>
+
+                    <div class="fragment fade-in" style="display:flex; gap:1cm;">
+
+                        <div style="flex:1 1 45%">
+                            <img src="media/mpc_simulation_tank.png">
+                        </div>
+
+                        <div style="flex:1 1 45%;">
+
+                            <h4>Scenario</h4>
+
+                            <ul style="text-align: left;">
+                                <li>
+                                    4 robot chain system
+                                </li>
+                                <li class="fragment fade-in">
+                                    Tailored environment and trajectory
+                                </li>
+                                <li class="fragment fade-in">
+                                    Under actuated robots:
+                                    <ul style="font-size: 90%;">
+                                        <li>
+                                            ROVs with linear and yaw actuation
+                                        </li>
+                                        <li>
+                                            USV with forward and yaw actuation
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+
+                            <h4 class="fragment fade-in" style="padding-top: 0cm;">
+                                Runs
+                            </h4>
+
+                            <ul style="text-align: left;">
+                                <li class="fragment fade-in">Peer-to-peer reactive controller</li>
+                                <li class="fragment fade-in">
+                                    Path planning
+                                    <ul style="text-align: left; font-size: 90%;">
+                                        <li>Systematic replanning</li>
+                                        <li class="fragment fade-in">Replanning after time or error limit</li>
+                                    </ul>
+                                </li>
+                                <li class="fragment fade-in">
+                                    Model predictive control
+                                </li>
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Reactive Control
+                    </h3>
+
+                    <p style="text-align: left;">
+                        The visual-servoing inspired¹ control is:
+                    </p>
+                    <h6 style="position: fixed; bottom: 0%; text-align: left;">
+                        ¹ M. L. Moreira, « Visual servoing on deformable objects: an application to tether shape
+                        control », PhD Thesis, Université de Toulon, 2019. <a
+                            href="https://theses.hal.science/tel-02534996">https://theses.hal.science/tel-02534996</a>
+                    </h6>
+
+                    <p><!--noformat-->
+                        \begin{align}
+                        \ldvect{v}{i+1} = - \lambda \lrumatr{L}{\dagger} \left(
+                        \ldvect{s}{i+1} - \luvect{s}{\text{target}}
+                        \right)
+                        \end{align}
+                    </p><!--noformat-->
+
+                    <p style="text-align: left;">
+                        With the feature between robots $i$ and $i+1$:
+                    </p>
+                    <p><!--noformat-->
+                        \begin{align}
+                        \ldvect{s}{i(i+1)} = \left[\frac{\ldscal{H}{i(i+1)}}{\ldscal{H}{\text{max}}},
+                        \sin{\scal{\alpha}}, \frac{\ldscal{\Delta H}{i(i+1)} + \ldscal{\Delta
+                        H}{\text{max}}}{2\ldscal{\Delta H}{\text{max}}}\right]
+                        \end{align}
+                    </p><!--noformat-->
+
+                    <img class="fragment fade-in-then-out"
+                        style="position: absolute; background-color: white; left: 25%; top: 25%;"
+                        src="./media/vertical_catenary_schematic.png" />
+
+                    <p class="fragment fade-in" style="text-align: left;">
+                        Robot $i+1$ has no consideration for robots other than its leader: robot $i$
+                    </p>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Path Planning
+                    </h3>
+
+                    <p style="text-align: left;">
+                        The optimal path is:
+                    </p>
+
+                    <p><!--noformat-->
+                        \begin{align}
+                        \vect{p} = \argmin{\lures{h}{\top} \matr{P} \res{h}
+                        + \frac{1}{\mpch{}}\sum_{k=0}^{\mpch{}-1}{\lures{k}{\top} \matr{Q} \res{k} +
+                        o\left(\ldvect{x}{k}, \ldvect{u}{k}\right)}}
+                        \end{align}
+                    </p><!--noformat-->
+
+                    <div class="fragment fade-in" data-fragment-index="1" style="position: absolute;">
+                        <div class="fragment fade-out" data-fragment-index="5" style="position: absolute;">
+
+                            <p style="text-align: left;">
+                                With:
+                            </p>
+                            <ul style="text-align: left; white-space: nowrap;">
+                                <li class="fragment fade-in" data-fragment-index="1">
+                                    $\vect{p}=\left(\ldvect{x}{0}, \dots,\ldvect{x}{n}\right)$ the optimized path
+                                </li>
+                                <li class="fragment fade-in" data-fragment-index="2">
+                                    $\res{k} = \ldvect{x}{k}-\llvect{x}{\text{target}}{k}$ the error at step $k$
+                                </li>
+                                <li class="fragment fade-in" data-fragment-index="3">
+                                    $\matr{P}$ and $\matr{Q}$ weighting matrices
+                                </li>
+                                <li class="fragment fade-in" data-fragment-index="4">
+                                    $o(\ldvect{x}{k}, \ldvect{u}{k})$ an objective function
+                                </li>
+                            </ul>
+
+                        </div>
+                    </div>
+
+                    <div class="fragment fade-in" data-fragment-index="5" style="position: absolute;">
+                        <p style="text-align: left;">
+                            Considering constraints on:
+                        </p>
+                        <ul style="text-align: left;">
+                            <li>
+                                Cable's distance to the seabed and the surface
+                            </li>
+                            <li class="fragment fade-in" data-fragment-index="6">
+                                Inter-robot distance
+                            </li>
+                            <li class="fragment fade-in" data-fragment-index="7">
+                                Robot's speed
+                            </li>
+                        </ul>
+
+                    </div>
+
+                    <p class="fragment fade-in-then-out"
+                        style="position: absolute; padding-top: 9cm; left: 50%; transform: translateX(-50%); white-space: nowrap;"
+                        data-fragment-index="8">
+                        Path is tracked with a PID controller
+                    </p>
+                    <p class="fragment fade-in"
+                        style="position: absolute; padding-top: 9cm; left: 50%; transform: translateX(-50%); white-space: nowrap;"
+                        data-fragment-index="9">
+                        Path is re-planned using varrying criteria: time, deviation, etc.
+                    </p>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Model Predictive Control
+                    </h3>
+
+                    <p style="text-align: left;">
+                        The optimal control is:
+                    </p>
+
+                    <p><!--noformat-->
+                        \begin{align}
+                        \vect{u} = \argmin{\lures{h}{\top} \matr{P} \res{h}
+                        + \frac{1}{\mpch{}}\sum_{k=0}^{\mpch{}-1}{\lures{k}{\top} \matr{Q} \res{k}
+                        + \Delta \llvect{u}{\top}{k} \matr{R} \Delta \ldvect{u}{k} + o\left(\ldvect{x}{k},
+                        \ldvect{u}{k}\right)}}
+                        \end{align}
+                    </p><!--noformat-->
+
+                    <div class="fragment fade-in" data-fragment-index="1" style="position: absolute;">
+                        <div class="fragment fade-out" data-fragment-index="6" style="position: absolute;">
+
+                            <p style="text-align: left;">
+                                With:
+                            </p>
+                            <ul style="text-align: left; white-space: nowrap;">
+                                <li class="fragment fade-in" data-fragment-index="1">
+                                    $\vect{u}=\left(\ldvect{u}{0}, \dots, \ldvect{u}{h}\right)$ the optimized
+                                    control sequence
+                                </li>
+                                <li class="fragment fade-in" data-fragment-index="2">
+                                    $\res{k} = \ldvect{x}{k}-\llvect{x}{\text{target}}{k}$ the error at step $k$
+                                </li>
+                                <li class="fragment fade-in" data-fragment-index="3">
+                                    $\Delta \ldvect{u}{k} = \ldvect{u}{k} - \ldvect{u}{k-1}$ the incremental control
+                                    at step $k$
+                                </li>
+                                <li class="fragment fade-in" data-fragment-index="4">
+                                    $\matr{P}$, $\matr{Q}$ and $\matr{R}$ weighting matrices
+                                </li>
+                                <li class="fragment fade-in" data-fragment-index="5">
+                                    $o(\ldvect{x}{k}, \ldvect{u}{k})$ an objective function
+                                </li>
+                            </ul>
+
+                        </div>
+                    </div>
+
+                    <div class="fragment fade-in" data-fragment-index="6" style="position: absolute;">
+                        <p style="text-align: left;">
+                            Considering constraints on:
+                        </p>
+                        <ul style="text-align: left;">
+                            <li>
+                                Cable's distance to the seabed and the surface
+                            </li>
+                            <li class="fragment fade-in">
+                                Inter-robot distance
+                            </li>
+                            <li class="fragment fade-in">
+                                Robot's speed
+                            </li>
+                            <li class="fragment fade-in">
+                                Robot's actuation
+                            </li>
+                        </ul>
+
+                    </div>
+
+                    <p class="fragment fade-in" style="padding-top: 9cm;">
+                        $\ldvect{u}{0}$ is used and the problem is solved again
+                    </p>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Simulation Setup
+                    </h3>
+
+                    <div style="display:flex; gap:1cm;">
+
+                        <div style="flex:1 1 45%">
+                            <img src="media/mpc_simulation_tank.png">
+                        </div>
+
+                        <div style="flex:1 1 45%;">
+
+                            <h4>Scenario</h4>
+
+                            <ul style="text-align: left;">
+                                <li>
+                                    4 robot chain system
+                                </li>
+                                <li>
+                                    Tailored environment and trajectory
+                                </li>
+                                <li>
+                                    Under actuated robots:
+                                    <ul style="font-size: 90%;">
+                                        <li>
+                                            ROVs with linear and yaw actuation
+                                        </li>
+                                        <li>
+                                            USV with forward and yaw actuation
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+
+                            <h4 style="padding-top: 0cm;">
+                                Runs
+                            </h4>
+
+                            <ul style="text-align: left;">
+                                <li>Peer-to-peer reactive controller</li>
+                                <li>
+                                    Path planning
+                                    <ul style="text-align: left; font-size: 90%;">
+                                        <li>Systematic replanning</li>
+                                        <li>Replanning after time or error limit</li>
+                                    </ul>
+                                </li>
+                                <li>
+                                    Model predictive control
+                                </li>
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Model Predictive Control
+                    </h3>
+
+                    <video class="fragment" data-play-on-fragment controls src="media/MPC.mp4"
+                        style="height: 75vh;"></video>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Comparisons, Leader Tracking Error
+                    </h3>
+
+                    <div class="sequence-chart">
+                        <div class="sequence-panel">
+                            <canvas id="tracking-error" role="img"
+                                aria-label="Norm of the position tracking error across experiments"></canvas>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Comparisons, Lowest Point Constraint
+                    </h3>
+
+                    <div class="sequence-chart">
+                        <div class="sequence-panel">
+                            <canvas id="lowest-point-constraint" role="img"
+                                aria-label="Lowest point distance to the seafloor across experiments"></canvas>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Comparisons, Inter-Robot Distance Constraint
+                    </h3>
+
+                    <div class="sequence-chart">
+                        <div class="sequence-panel">
+                            <canvas id="inter-robot-constraint" role="img"
+                                aria-label="Inter-robot distances and constraints across experiments"></canvas>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>
+                        Results: Comparisons, Compute times
+                    </h3>
+
+                    <div class="sequence-chart">
+                        <div class="sequence-panel">
+                            <canvas id="compute-times" role="img"
+                                aria-label="Compute times and horizon depth across experiments"></canvas>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+
+                    <h3>Towards Experiments</h3>
+
+                    <div style="display:flex; flex-direction:column; align-items:center;">
+                        <div style="position: fixed; top: 20%; display:flex; align-items:center; gap:.5rem;">
+                            <img src="media/mpc_experiment_rovs.jpg" style="max-height: 65vh;">
+                            <img class="fragment fade-in" src="media/mpc_experiment_robot_in_pool.png"
+                                style="max-height: 65vh;">
+                        </div>
+                    </div>
+
+                </section>
+
+                <section>
+                    <h3>
+                        Experiment Coverage
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_coverage.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment Coverage">
+                    </div>
+                </section>
+
+            </section>
+
+            <section>
+
+                <h2>
+                    Conclusion and Perspectives
+                </h2>
+
+                <div style="text-align: left; display: flex; gap: 1cm;">
+                    <div
+                        style="flex: 1 1 50%; border: 1mm solid black; border-radius: 1cm; background-color: rgba(0, 0, 255, 0.5);">
+                        <h3 style="text-align: center;">
+                            Contributions
+                        </h3>
+                        <ul style="padding-bottom: 1cm;">
+                            <span class="fragment fade-in">
+                                <li>
+                                    Dataset for Underwater Cables Shape
+                                </li>
+                                <li>
+                                    Augmented Catenary Model
+                                </li>
+                                <li>
+                                    Preliminary Work on Augmentation Parameters Dynamics
+                                </li>
+                                <hr style="border: none; border-top: 2px solid black; margin-right: 1cm;">
+                            </span>
+                            <span class="fragment fade-in">
+                                <li>
+                                    Unified Dynamic Model and Constraints for the Robot Chain
+                                </li>
+                                <li>
+                                    Comparative Study of Control Strategies in Simulation
+                                </li>
+                                <li>
+                                    Preliminary Work on Experimental Applications
+                                </li>
+                            </span>
+                        </ul>
+                    </div>
+                    <div
+                        style="flex: 1 1 50%; border: 1mm solid black; border-radius: 1cm; background-color: rgba(0, 255, 0, 0.5);">
+                        <h3 style="text-align: center;">
+                            Perspectives
+                        </h3>
+                        <ul style="padding-bottom: 1cm;">
+                            <span class="fragment fade-in">
+                                <li>
+                                    Experimental Study of Simulation-Tested Control Strategies
+                                </li>
+                                <li>
+                                    Dynamic Expression of Augmentation Parameters
+                                </li>
+                                <hr style="border: none; border-top: 2px solid black; margin-right: 1cm;">
+                            </span>
+                            <span class="fragment fade-in">
+                                <li>
+                                    Use Chain of Robots specific localization
+                                </li>
+                                <li>
+                                    Design Robot Tether for use with the Catenary Model
+                                </li>
+                            </span>
+                        </ul>
+                    </div>
+                </div>
+
+            </section>
+
+            <section data-visibility="uncounted">
+
+                <h2>
+                    Appendix
+                </h2>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Derivation Schematic 0
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_derivation_schematic_0.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="Catenary Derivation Schematic 0">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Model Predictive Control Schematic
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/model_predictive_control_schematic.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Model Predictive Control Schematic">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Pendulum Derivation Schematic
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/pendulum_derivation_schematic.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="Pendulum Derivation Schematic">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Water Absorption Spectrum
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/water_absorption_spectrum.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="Water Absorption Spectrum">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Visual Servoing Catenary Estimation
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/visual_servoing_catenary_estimation.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Visual Servoing Catenary Estimation">
+                    </div>
+
+                </section>
+
+            </section>
+
+            <section data-visibility="uncounted">
+
+                <h2>
+                    Appendix
+                </h2>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Distribution
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_distribution.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="Catenary Experiment Distribution">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Trajectories for the two pairs cable (3)
+                    </h3>
+
+                    <div id="cable-3-trajectories" style="width: 100%; height: 75vh;"></div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Trajectories for the weighted cable (6)
+                    </h3>
+
+                    <div id="cable-6-trajectories" style="width: 100%; height: 75vh;"></div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Trajectories 1
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_trajectories_1.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 1">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Trajectories 2
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_trajectories_2.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 2">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Trajectories 4
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_trajectories_4.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 4">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Trajectories 5
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_trajectories_5.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 5">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Trajectories 7
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_trajectories_7.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 7">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Trajectories 8
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_trajectories_8.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 8">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Single sequence, sway motion, weighted cable (6)
+                    </h3>
+
+                    <div class="sequence-chart">
+                        <div class="sequence-panel">
+                            <canvas id="cable-6-sway-error" role="img"></canvas>
+                        </div>
+                        <div class="sequence-panel">
+                            <canvas id="cable-6-sway-speed" role="img"></canvas>
                         </div>
                     </div>
 
@@ -1471,583 +1674,375 @@
 
                 <section data-visibility="uncounted">
 
-                    <h2>
-                        Appendix
-                    </h2>
+                    <h3>
+                        Single sequence, surge motion, two pairs cable (3)
+                    </h3>
 
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Derivation Schematic 0
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_derivation_schematic_0.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Derivation Schematic 0">
+                    <div class="sequence-chart">
+                        <div class="sequence-panel">
+                            <canvas id="cable-3-surge-error" role="img"></canvas>
                         </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Model Predictive Control Schematic
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/model_predictive_control_schematic.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Model Predictive Control Schematic">
+                        <div class="sequence-panel">
+                            <canvas id="cable-3-surge-speed" role="img"></canvas>
                         </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Pendulum Derivation Schematic
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/pendulum_derivation_schematic.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="Pendulum Derivation Schematic">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Water Absorption Spectrum
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/water_absorption_spectrum.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="Water Absorption Spectrum">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Visual Servoing Catenary Estimation
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/visual_servoing_catenary_estimation.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Visual Servoing Catenary Estimation">
-                        </div>
-
-                    </section>
+                    </div>
 
                 </section>
 
                 <section data-visibility="uncounted">
 
-                    <h2>
-                        Appendix
-                    </h2>
+                    <h3>
+                        Single sequence, sway motion, two pairs cable (3)
+                    </h3>
 
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Distribution
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_distribution.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Distribution">
+                    <div class="sequence-chart">
+                        <div class="sequence-panel">
+                            <canvas id="cable-3-sway-error" role="img"></canvas>
                         </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Trajectories for the two pairs cable (3)
-                        </h3>
-
-                        <div id="cable-3-trajectories" style="width: 100%; height: 75vh;"></div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Trajectories for the weighted cable (6)
-                        </h3>
-
-                        <div id="cable-6-trajectories" style="width: 100%; height: 75vh;"></div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Trajectories 1
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_trajectories_1.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 1">
+                        <div class="sequence-panel">
+                            <canvas id="cable-3-sway-speed" role="img"></canvas>
                         </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Trajectories 2
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_trajectories_2.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 2">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Trajectories 4
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_trajectories_4.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 4">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Trajectories 5
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_trajectories_5.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 5">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Trajectories 7
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_trajectories_7.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 7">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Trajectories 8
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_trajectories_8.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Trajectories 8">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Single sequence, sway motion, weighted cable (6)
-                        </h3>
-
-                        <div class="sequence-chart">
-                            <div class="sequence-panel">
-                                <canvas id="cable-6-sway-error" role="img"></canvas>
-                            </div>
-                            <div class="sequence-panel">
-                                <canvas id="cable-6-sway-speed" role="img"></canvas>
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Single sequence, surge motion, two pairs cable (3)
-                        </h3>
-
-                        <div class="sequence-chart">
-                            <div class="sequence-panel">
-                                <canvas id="cable-3-surge-error" role="img"></canvas>
-                            </div>
-                            <div class="sequence-panel">
-                                <canvas id="cable-3-surge-speed" role="img"></canvas>
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Single sequence, sway motion, two pairs cable (3)
-                        </h3>
-
-                        <div class="sequence-chart">
-                            <div class="sequence-panel">
-                                <canvas id="cable-3-sway-error" role="img"></canvas>
-                            </div>
-                            <div class="sequence-panel">
-                                <canvas id="cable-3-sway-speed" role="img"></canvas>
-                            </div>
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Cable 1 Boxplot
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_cable_1_boxplot.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 1 Boxplot">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Cable 2 Boxplot
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_cable_2_boxplot.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 2 Boxplot">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Cable 4 Boxplot
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_cable_4_boxplot.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 4 Boxplot">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Cable 5 Boxplot
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_cable_5_boxplot.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 5 Boxplot">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Cable 7 Boxplot
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_cable_7_boxplot.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 7 Boxplot">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Catenary Experiment Cable 8 Boxplot
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/catenary_experiment_cable_8_boxplot.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 8 Boxplot">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Dynamics Pendulum Cables Boxplot Difference
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/dynamics_pendulum_cables_boxplot_diff.png"
-                                style="max-width: 90%; max-height: 75vh;"
-                                alt="Dynamics Pendulum Cables Boxplot Difference">
-                        </div>
-
-                    </section>
+                    </div>
 
                 </section>
 
                 <section data-visibility="uncounted">
 
-                    <h2>
-                        Appendix
-                    </h2>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            Closed Loop Diagram
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/closed_loop_diagram.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="Closed Loop Diagram">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment Coverage
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_coverage.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment Coverage">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Kalman Diagram
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_kalman_diagram.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Kalman Diagram">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Leader Follower Kalman Diagram
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_leader_follower_kalman_diagram.png"
-                                style="max-width: 90%; max-height: 75vh;" alt="MPC Leader Follower Kalman Diagram">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 1 Compute Time
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_1_compute_time.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 1 Compute Time">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 1 Pose Wz
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_1_pose_wz.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 1 Pose Wz">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 1 Pose X
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_1_pose_x.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 1 Pose X">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 1 Pose Y
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_1_pose_y.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 1 Pose Y">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 1 Pose Z
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_1_pose_z.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 1 Pose Z">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 2 Compute Time
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_2_compute_time.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 2 Compute Time">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 2 Pose Wz
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_2_pose_wz.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 2 Pose Wz">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 2 Pose X
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_2_pose_x.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 2 Pose X">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 2 Pose Y
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_2_pose_y.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 2 Pose Y">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            MPC Experiment 2 Pose Z
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/mpc_experiment_2_pose_z.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="MPC Experiment 2 Pose Z">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            PID Experiment Pose Wz
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/pid_experiment_pose_wz.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="PID Experiment Pose Wz">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            PID Experiment Pose X
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/pid_experiment_pose_x.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="PID Experiment Pose X">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            PID Experiment Pose Y
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/pid_experiment_pose_y.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="PID Experiment Pose Y">
-                        </div>
-
-                    </section>
-
-                    <section data-visibility="uncounted">
-
-                        <h3>
-                            PID Experiment Pose Z
-                        </h3>
-
-                        <div style="display:flex; justify-content:center; align-items:center; width:100%;">
-                            <img src="media/pid_experiment_pose_z.png" style="max-width: 90%; max-height: 75vh;"
-                                alt="PID Experiment Pose Z">
-                        </div>
-
-                    </section>
+                    <h3>
+                        Catenary Experiment Cable 1 Boxplot
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_cable_1_boxplot.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 1 Boxplot">
+                    </div>
 
                 </section>
 
-            </div>
+                <section data-visibility="uncounted">
 
-    </body>
+                    <h3>
+                        Catenary Experiment Cable 2 Boxplot
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_cable_2_boxplot.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 2 Boxplot">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Cable 4 Boxplot
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_cable_4_boxplot.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 4 Boxplot">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Cable 5 Boxplot
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_cable_5_boxplot.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 5 Boxplot">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Cable 7 Boxplot
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_cable_7_boxplot.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 7 Boxplot">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Catenary Experiment Cable 8 Boxplot
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/catenary_experiment_cable_8_boxplot.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Catenary Experiment Cable 8 Boxplot">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Dynamics Pendulum Cables Boxplot Difference
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/dynamics_pendulum_cables_boxplot_diff.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="Dynamics Pendulum Cables Boxplot Difference">
+                    </div>
+
+                </section>
+
+            </section>
+
+            <section data-visibility="uncounted">
+
+                <h2>
+                    Appendix
+                </h2>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        Closed Loop Diagram
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/closed_loop_diagram.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="Closed Loop Diagram">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment Coverage
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_coverage.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment Coverage">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Kalman Diagram
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_kalman_diagram.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Kalman Diagram">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Leader Follower Kalman Diagram
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_leader_follower_kalman_diagram.png"
+                            style="max-width: 90%; max-height: 75vh;" alt="MPC Leader Follower Kalman Diagram">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 1 Compute Time
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_1_compute_time.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 1 Compute Time">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 1 Pose Wz
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_1_pose_wz.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 1 Pose Wz">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 1 Pose X
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_1_pose_x.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 1 Pose X">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 1 Pose Y
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_1_pose_y.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 1 Pose Y">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 1 Pose Z
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_1_pose_z.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 1 Pose Z">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 2 Compute Time
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_2_compute_time.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 2 Compute Time">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 2 Pose Wz
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_2_pose_wz.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 2 Pose Wz">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 2 Pose X
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_2_pose_x.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 2 Pose X">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 2 Pose Y
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_2_pose_y.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 2 Pose Y">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        MPC Experiment 2 Pose Z
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/mpc_experiment_2_pose_z.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="MPC Experiment 2 Pose Z">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        PID Experiment Pose Wz
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/pid_experiment_pose_wz.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="PID Experiment Pose Wz">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        PID Experiment Pose X
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/pid_experiment_pose_x.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="PID Experiment Pose X">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        PID Experiment Pose Y
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/pid_experiment_pose_y.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="PID Experiment Pose Y">
+                    </div>
+
+                </section>
+
+                <section data-visibility="uncounted">
+
+                    <h3>
+                        PID Experiment Pose Z
+                    </h3>
+
+                    <div style="display:flex; justify-content:center; align-items:center; width:100%;">
+                        <img src="media/pid_experiment_pose_z.png" style="max-width: 90%; max-height: 75vh;"
+                            alt="PID Experiment Pose Z">
+                    </div>
+
+                </section>
+
+            </section>
+
+        </div>
+
+</body>
 
 </html>
