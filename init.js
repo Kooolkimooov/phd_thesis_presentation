@@ -113,6 +113,8 @@
 		document.querySelectorAll('video[data-play-on-fragment], audio[data-play-on-fragment]').forEach(m => {
 			try {
 				if (!m.preload || m.preload === 'none') m.preload = 'metadata';
+				// Loading resets the speed to the default one
+				if (m.dataset.playbackRate) m.defaultPlaybackRate = m.playbackRate = parseFloat(m.dataset.playbackRate);
 				// Trigger loading if the browser hasn't started
 				if (typeof m.load === 'function') m.load();
 			} catch { /* ignore */ }
