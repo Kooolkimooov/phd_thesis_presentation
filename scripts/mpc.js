@@ -242,6 +242,42 @@
         draw_sprite(ctx, sprites.rov, bob, world.robot_width, clamp(pose.heading * .45, -.4, .4) - .12, alpha);
     };
 
+    const CABLE = 480;                      // length of a cable between two robots
+    const FOLLOWER = { x: -220, y: 300 };   // first follower, hidden on the left until the whole chain is shown
+
+    // Shape of a cable hanging between two points: height at a distance x from its left end, and where it is the lowest
+    const hang = (a, b, length = CABLE) => {
+        const [l, r] = a.x < b.x ? [a, b] : [b, a];
+        const span = Math.max(r.x - l.x, 6), up = l.y - r.y;
+        if (Math.hypot(span, up) >= length * .999) return { l, span, y: (x) => l.y - up * x / span, lowest: up > 0 ? 0 : span };
+        const ratio = Math.sqrt(length * length - up * up) / span;
+        let z = ratio < 3 ? Math.sqrt(6 * (ratio - 1)) : Math.log(2 * ratio) + Math.log(Math.log(2 * ratio));
+        for (let i = 0; i < 6; i++) z -= (Math.sinh(z) - ratio * z) / (Math.cosh(z) - ratio);
+        const scale = span / (2 * z), x0 = span / 2 - scale * Math.atanh(up / length), c0 = Math.cosh(x0 / scale);
+        return { l, span, y: (x) => l.y - scale * (Math.cosh((x - x0) / scale) - c0), lowest: clamp(x0, 0, span) };
+    };
+
+    const draw_cable = (ctx, world, shape, color = colors.cable) => {
+        const points = [];
+        for (let i = 0; i <= 40; i++) {
+            const x = shape.span * i / 40;
+            points.push({ x: shape.l.x + x, y: Math.min(shape.y(x), world.floor - 8) });
+        }
+        draw_path(ctx, points, { color, width: 8 });
+    };
+
+    // Cable of the robot when it is alone: it leaves the picture towards the follower,
+    // then from above as the robot moves forward, so that it stays clear of the rock
+    const own_cable = (world, pose) => {
+        const forward = pose.x - world.start.x, climb = ease(forward / 280);
+        const end = {
+            x: Math.max(FOLLOWER.x, pose.x - 440 + 90 * ease((forward - 280) / 300)),
+            y: FOLLOWER.y - 400 * climb,
+        };
+        const slack = CABLE / dist(world.start, FOLLOWER);
+        return hang(end, pose, dist(end, pose) * (slack + (1.04 - slack) * climb));
+    };
+
     const draw_goal = (ctx, world, now, joy = 0) => {
         const { octopus, goal, robot_width } = world;
         const jump = joy * Math.abs(Math.sin(now * 5)) * 28;
@@ -433,11 +469,13 @@
             const step = steps[k], index = act * step.applied;
             draw_background(ctx, world);
             draw_goal(ctx, world, now, joy);
+            const pose = along(step.best.points, index);
+            draw_cable(ctx, world, own_cable(world, pose));
             draw_trail(ctx, [...trail_until(k), ...step.best.points.slice(0, Math.floor(index))]);
             draw_fish(step.travelled + index * DS, now);
             if (simulated > 0 && act < 1) draw_futures(ctx, step, { simulated, choose, alpha: 1 - ease(act * 3) });
             if (act > 0 && !joy) draw_remaining_plan(ctx, step.best.points, index, ease(act * 3));
-            draw_robot(ctx, world, along(step.best.points, index), now);
+            draw_robot(ctx, world, pose, now);
         };
 
         const draw_run = (t, now) => {
@@ -480,20 +518,6 @@
      * Slide: from one robot to the whole chain
      *********************************************/
 
-    const CABLE = 480; // length of each cable
-
-    // Shape of a cable hanging between two points: height at a distance x from its left end, and where it is the lowest
-    const hang = (a, b) => {
-        const [l, r] = a.x < b.x ? [a, b] : [b, a];
-        const span = Math.max(r.x - l.x, 6), up = l.y - r.y;
-        if (Math.hypot(span, up) >= CABLE * .999) return { l, span, y: (x) => l.y - up * x / span, lowest: up > 0 ? 0 : span };
-        const ratio = Math.sqrt(CABLE * CABLE - up * up) / span;
-        let z = ratio < 3 ? Math.sqrt(6 * (ratio - 1)) : Math.log(2 * ratio) + Math.log(Math.log(2 * ratio));
-        for (let i = 0; i < 6; i++) z -= (Math.sinh(z) - ratio * z) / (Math.cosh(z) - ratio);
-        const scale = span / (2 * z), x0 = span / 2 - scale * Math.atanh(up / CABLE), c0 = Math.cosh(x0 / scale);
-        return { l, span, y: (x) => l.y - scale * (Math.cosh((x - x0) / scale) - c0), lowest: clamp(x0, 0, span) };
-    };
-
     const make_chain_scene = (section) => {
         // Starts on the same picture as the previous slide, then moves to the side to show what the robot is tied to
         const SIDE = 1280;
@@ -506,7 +530,7 @@
         const sand = world.floor - 8;
 
         // The leader, two followers, and the cable going up to the surface, out of the picture
-        const rest = [{ x: 150, y: 400 }, { x: -220, y: 300 }, { x: -590, y: 190 }, { x: -900, y: -90 }];
+        const rest = [{ x: 150, y: 400 }, FOLLOWER, { x: -590, y: 190 }, { x: -900, y: -90 }];
         const moved = (offsets) => rest.map((p, i) => ({ x: p.x + offsets[i][0], y: p.y + offsets[i][1] }));
         const mix = (a, b, v) => a.map((p, i) => ({ x: p.x + (b[i].x - p.x) * v, y: p.y + (b[i].y - p.y) * v }));
 
@@ -529,15 +553,6 @@
             },
         ];
 
-        const draw_cable = (shape, color) => {
-            const points = [];
-            for (let i = 0; i <= 40; i++) {
-                const x = shape.span * i / 40;
-                points.push({ x: shape.l.x + x, y: Math.min(shape.y(x), sand) });
-            }
-            draw_path(ctx, points, { color, width: 8 });
-        };
-
         const draw_chain = (bodies, { aside = 1, mistake = null }, now) => {
             ctx.save();
             ctx.translate(SIDE * aside, 0);
@@ -547,7 +562,7 @@
             for (let i = 0; i < bodies.length - 1; i++) {
                 const link = [bodies[i], bodies[i + 1], hang(bodies[i], bodies[i + 1])];
                 const broken = mistake && mistake.broken(...link);
-                draw_cable(link[2], broken ? colors.bad : colors.cable);
+                draw_cable(ctx, world, link[2], broken ? colors.bad : colors.cable);
                 if (broken) crosses.push(mistake.mark(...link));
             }
             for (let i = bodies.length - 2; i >= 0; i--) draw_robot(ctx, world, { ...bodies[i], heading: 0 }, now + i);
