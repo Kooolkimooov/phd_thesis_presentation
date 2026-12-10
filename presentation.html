@@ -23,6 +23,7 @@
     <script defer src="./scripts/sequences.js"></script>
     <script defer src="./scripts/results.js"></script>
     <script defer src="./scripts/trajectories.js"></script>
+    <script defer src="./scripts/mpc.js"></script>
 
     <script defer src="./init.js"></script>
 
@@ -390,6 +391,77 @@
                 <h2>
                     Robot Chain Control
                 </h2>
+
+                <section data-mpc="why">
+
+                    <h3>
+                        Why Look Ahead?
+                    </h3>
+
+                    <div class="mpc-panels">
+                        <div>
+                            <canvas></canvas>
+                            <p class="fragment fade-in">React</p>
+                        </div>
+                        <div>
+                            <canvas></canvas>
+                            <p class="fragment fade-in">Anticipate</p>
+                        </div>
+                    </div>
+
+                    <aside class="notes">
+                        The robot wants to visit the octopus.
+                        Click 1: it only reacts to where the goal is now, and gets stuck on the rock.
+                        Click 2: it looks ahead, and goes around. Same as driving: we look at the road, not at the bumper.
+                    </aside>
+
+                </section>
+
+                <section data-mpc="loop">
+
+                    <h3>
+                        Model Predictive Control
+                    </h3>
+
+                    <canvas></canvas>
+
+                    <div class="mpc-steps">
+                        <div class="mpc-step fragment fade-in">
+                            <svg viewBox="0 0 48 48">
+                                <path d="M5 24C18 24 26 14 42 6M5 24C20 24 28 20 43 18M5 24C20 24 28 28 43 30M5 24C18 24 26 34 42 42" />
+                            </svg>
+                            Imagine
+                        </div>
+                        <div class="mpc-step fragment fade-in">
+                            <svg viewBox="0 0 48 48">
+                                <path d="M7 26L19 38L42 11" />
+                            </svg>
+                            Choose
+                        </div>
+                        <div class="mpc-step fragment fade-in">
+                            <svg viewBox="0 0 48 48">
+                                <path d="M6 24H40M27 10L41 24L27 38" />
+                            </svg>
+                            Act
+                        </div>
+                        <div class="mpc-step fragment fade-in">
+                            <svg viewBox="0 0 48 48">
+                                <path d="M40 24A16 16 0 1 1 34 11.5M35 3V12H26" />
+                            </svg>
+                            Repeat
+                        </div>
+                    </div>
+
+                    <aside class="notes">
+                        Imagine: a model of the robot predicts many possible futures, over a limited horizon.
+                        Choose: discard the collisions (constraints), keep the best one (cost function).
+                        Act: only follow the beginning of the plan.
+                        Repeat: plan again from the new position, so a surprise (the fish) is not a problem.
+                        For the specialists: the animation is a real sampling-based MPC, 81 steering sequences per step.
+                        Next: the same idea, for the whole chain of robots and its cables at once.
+                    </aside>
+
+                </section>
 
                 <section>
 
