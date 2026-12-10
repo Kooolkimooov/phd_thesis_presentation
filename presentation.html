@@ -411,7 +411,57 @@
 
                 </section>
 
-                <section>
+                <section data-mpc="chain">
+
+                    <h3>
+                        D'un robot à toute la cordée
+                    </h3>
+
+                    <canvas></canvas>
+
+                    <div class="mpc-steps">
+                        <div class="mpc-step mpc-bad fragment fade-in">
+                            <svg viewBox="0 0 48 48">
+                                <path d="M8 6C10 46 38 46 40 6M3 42H45" />
+                            </svg>
+                            Trop bas
+                        </div>
+                        <div class="mpc-step mpc-bad fragment fade-in">
+                            <svg viewBox="0 0 48 48">
+                                <path d="M2 24H19M11 15L20 24L11 33M46 24H29M37 15L28 24L37 33" />
+                            </svg>
+                            Trop près
+                        </div>
+                        <div class="mpc-step mpc-bad fragment fade-in">
+                            <svg viewBox="0 0 48 48">
+                                <path d="M4 24H44M13 14L3 24L13 34M35 14L45 24L35 34" />
+                            </svg>
+                            Trop tendu
+                        </div>
+                        <div class="mpc-step mpc-good fragment fade-in">
+                            <svg viewBox="0 0 48 48">
+                                <path d="M7 26L19 38L42 11" />
+                            </svg>
+                            Ensemble
+                        </div>
+                    </div>
+
+                    <aside class="notes">
+                        Même principe qu'avant, mais un seul calcul pilote toute la cordée : le leader, les suiveurs et le bateau.
+                        Trois règles à respecter pour chaque câble.
+                        Trop bas : le câble accroche le fond.
+                        Trop près : les robots risquent de se heurter.
+                        Trop tendu : les robots se tirent les uns les autres.
+                        Ensemble : la cordée franchit le rocher ; en pointillés verts, le plan de chaque robot.
+                        C'est le modèle de câble (chaînette) vu avant qui permet de prédire la forme des câbles.
+                        Pour les spécialistes : l'animation est un vrai MPC centralisé, avec un modèle cinématique simplifié
+                        et des câbles en chaînette ; dans la thèse, la dynamique des robots et les efforts des câbles sont pris en compte.
+                        Ensuite : le même problème, dans la simulation de la thèse.
+                    </aside>
+
+                </section>
+
+                <section data-visibility="hidden">
 
                     <h3>
                         Modèle de la cordée de robots

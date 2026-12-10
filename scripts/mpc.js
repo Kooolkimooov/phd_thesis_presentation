@@ -16,6 +16,7 @@
         best: '#0a7d3c',
         bad: '#d00000',
         trail: '#ffffff',
+        cable: '#8fbf2f',
     };
 
     const RESOLUTION = 2; // canvas pixels per slide pixel, to stay sharp on large screens
@@ -34,6 +35,7 @@
         rov: load_image('./media/mpc_rov.png'),
         fish: load_image('./media/mpc_clownfish.png'),
         octopus: load_image('./media/mpc_octopus.png'),
+        boat: load_image('./media/mpc_boat.png'),
     };
 
     /*********************************************
@@ -190,22 +192,33 @@
         return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, heading: a.heading + (b.heading - a.heading) * t };
     };
 
+    // Catmull-Rom, between the second and the third of four points
+    const spline = ([a, b, c, d], v) => {
+        const at = (key) => b[key] + .5 * v * (c[key] - a[key]
+            + v * (2 * a[key] - 5 * b[key] + 4 * c[key] - d[key] + v * (3 * (b[key] - c[key]) + d[key] - a[key])));
+        return { x: at('x'), y: at('y') };
+    };
+
     /*********************************************
      * Drawing
      *********************************************/
 
     const draw_background = (ctx, world) => {
-        const { width, height, floor } = world;
+        const { left = 0, top = 0, width, height, floor, surface = top } = world;
         const water = ctx.createLinearGradient(0, 0, 0, height);
         water.addColorStop(0, '#c4e0f3');
         water.addColorStop(1, '#86b7de');
+        if (surface > top) {
+            ctx.fillStyle = '#f3f8fb';
+            ctx.fillRect(left, top, width - left, surface - top);
+        }
         ctx.fillStyle = water;
-        ctx.fillRect(0, 0, width, height);
+        ctx.fillRect(left, surface, width - left, height - surface);
 
         ctx.fillStyle = '#e6d3a8';
         ctx.beginPath();
-        ctx.moveTo(0, height);
-        for (let x = 0; x <= width; x += 20) {
+        ctx.moveTo(left, height);
+        for (let x = left; x <= width; x += 20) {
             ctx.lineTo(x, floor - 8 + 7 * Math.sin(x / 95) + 4 * Math.sin(x / 41));
         }
         ctx.lineTo(width, height);
@@ -476,6 +489,262 @@
     };
 
     /*********************************************
+     * Robot chain
+     *
+     * Bodies: 0 is the leader, then the followers, the last one is the boat.
+     * Link i is the cable between bodies i and i + 1.
+     *********************************************/
+
+    const CHAIN = {
+        bodies: 4, boat: 3,
+        cable: 430,             // length of each cable
+        spacing: [300, 300, 240],
+        altitude: [0, 190, 60], // where the followers would rather be
+        min_gap: 190,           // horizontally, between two neighbours
+        max_stretch: .93,       // distance between two neighbours, as a fraction of the cable
+        cable_clearance: 40,
+        robot_clearance: 95,
+        max_speed: 300,
+        leader_speed: 175,
+    };
+    const DT = .3;              // control period, in seconds
+    const HORIZON = 9;          // number of control periods
+
+    // Shape of a cable of given length hanging between two points, as a function of the abscissa
+    const hang = (a, b, length) => {
+        const [l, r] = a.x < b.x ? [a, b] : [b, a];
+        const h = Math.max(r.x - l.x, 6), up = l.y - r.y;
+        if (Math.hypot(h, up) >= length * .999) return { l, h, y: (x) => l.y - up * x / h, lowest: up > 0 ? 0 : h };
+        const ratio = Math.sqrt(length * length - up * up) / h;
+        let z = ratio < 3 ? Math.sqrt(6 * (ratio - 1)) : Math.log(2 * ratio) + Math.log(Math.log(2 * ratio));
+        for (let i = 0; i < 6; i++) z -= (Math.sinh(z) - ratio * z) / (Math.cosh(z) - ratio);
+        const scale = h / (2 * z), x0 = h / 2 - scale * Math.atanh(up / length), c0 = Math.cosh(x0 / scale);
+        return { l, h, y: (x) => l.y - scale * (Math.cosh((x - x0) / scale) - c0), lowest: clamp(x0, 0, h) };
+    };
+
+    // Highest point of the seabed around each abscissa
+    const make_ground = (world, reach) => {
+        const outline = world.rock_points.slice(0, rock_outline_size), STEP = 10;
+        const height_at = (x) => {
+            let y = world.floor - 8;
+            for (let i = 0; i < outline.length - 1; i++) {
+                const a = outline[i], b = outline[i + 1];
+                if (x >= a.x && x <= b.x) y = Math.min(y, a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
+            }
+            return y;
+        };
+        const table = [];
+        for (let x = world.left; x <= world.width; x += STEP) {
+            let y = Infinity;
+            for (let d = -reach; d <= reach; d += STEP) y = Math.min(y, height_at(x + d));
+            table.push(y);
+        }
+        return (x) => table[clamp(Math.round((x - world.left) / STEP), 0, table.length - 1)];
+    };
+
+    const link_state = (front, back, ground) => {
+        const shape = hang(front, back, CHAIN.cable);
+        let clearance = Infinity;
+        for (let i = 0; i <= 10; i++) {
+            const x = i < 10 ? shape.h * (i + .5) / 10 : shape.lowest;
+            clearance = Math.min(clearance, ground(shape.l.x + x) - shape.y(x));
+        }
+        return { clearance, gap: front.x - back.x, stretch: dist(front, back) / CHAIN.cable };
+    };
+
+    const make_chain_controller = (world, start, reference) => {
+        const ground = make_ground(world, 30);
+        const inputs = 2 * CHAIN.boat + 1; // the boat only moves horizontally
+        const sq = (v) => v * v;
+        const excess = (v) => v > 0 ? sq(v / 10) : 0;
+
+        const advance = (bodies, u) => bodies.map((p, i) => ({
+            x: p.x + u[2 * i] * DT, y: i === CHAIN.boat ? p.y : p.y + u[2 * i + 1] * DT,
+        }));
+
+        const stage_cost = (bodies, u, previous, time) => {
+            const target = reference(time);
+            let cost = 6 * (sq((bodies[0].x - target.x) / 100) + sq((bodies[0].y - target.y) / 100));
+            for (let j = 0; j < inputs; j++) cost += .3 * sq((u[j] - previous[j]) / 100) + .01 * sq(u[j] / 100);
+            for (let i = 0; i < CHAIN.bodies; i++) {
+                cost += 4 * excess(Math.hypot(u[2 * i], i === CHAIN.boat ? 0 : u[2 * i + 1]) - CHAIN.max_speed);
+                if (i < CHAIN.boat) {
+                    cost += 4 * excess(bodies[i].y + CHAIN.robot_clearance - ground(bodies[i].x));
+                    cost += 4 * excess(world.surface + 70 - bodies[i].y);
+                    if (i > 0) cost += .15 * sq((bodies[i].y - CHAIN.altitude[i]) / 100);
+                }
+                if (i === 0) continue;
+                const { clearance, gap, stretch } = link_state(bodies[i - 1], bodies[i], ground);
+                cost += .4 * sq((gap - CHAIN.spacing[i - 1]) / 100);
+                cost += 4 * (excess(CHAIN.cable_clearance - clearance) + excess(CHAIN.min_gap - gap)
+                    + excess((stretch - CHAIN.max_stretch) * CHAIN.cable));
+            }
+            return cost;
+        };
+
+        // Coordinate search over the input sequence, starting from the previous plan
+        const plan = (bodies, guess, previous, time) => {
+            const u = guess.map(v => [...v]);
+            const roll = (from, states, costs) => {
+                let total = 0;
+                for (let k = 0; k < HORIZON; k++) {
+                    if (k >= from) {
+                        states[k + 1] = advance(states[k], u[k]);
+                        costs[k] = stage_cost(states[k + 1], u[k], k ? u[k - 1] : previous, time + (k + 1) * DT);
+                    }
+                    total += costs[k];
+                }
+                return total;
+            };
+            let states = [bodies], costs = [], best = roll(0, states, costs);
+            for (const step of [60, 60, 25, 25, 10, 10, 4]) {
+                for (let k = 0; k < HORIZON; k++) {
+                    for (let j = 0; j < inputs; j++) {
+                        for (const direction of [1, -1]) {
+                            const before = u[k][j];
+                            u[k][j] = before + direction * step;
+                            const s = states.slice(), c = costs.slice(), total = roll(k, s, c);
+                            if (total < best) { best = total; states = s; costs = c; break; }
+                            u[k][j] = before;
+                        }
+                    }
+                }
+            }
+            return { u, states };
+        };
+
+        // Plans are computed when they are needed, then kept for the next time the animation loops
+        const plans = [];
+        return (k) => {
+            while (plans.length <= k) {
+                const last = plans[plans.length - 1];
+                const idle = () => new Array(inputs).fill(0);
+                plans.push(last
+                    ? plan(last.states[1], [...last.u.slice(1), last.u[HORIZON - 1]], last.u[0], plans.length * DT)
+                    : plan(start, Array.from({ length: HORIZON }, idle), idle(), 0));
+            }
+            return plans[k];
+        };
+    };
+
+    /*********************************************
+     * Slide: from one robot to the whole chain
+     *********************************************/
+
+    const make_chain_scene = (section) => {
+        const world = make_world({
+            left: -860, top: -290, width: 1840, height: 620, floor: 560, surface: -100, radius: 56, robot_width: 150,
+            goal: { x: 1460, y: 400 }, octopus: { x: 1680, y: 460, width: 240 }, rock: { x: 760, width: 390, height: 350 },
+        });
+        // Starts framed like the previous slide, then steps back
+        const close_view = { x: 0, y: 0, width: 1840 }, wide_view = { x: world.left, y: world.top, width: world.width - world.left };
+        const ctx = make_context(section.querySelector('canvas'), { width: 1840, height: 620 });
+        const labels = [...section.querySelectorAll('.mpc-step')];
+        const seabed = make_ground(world, 0);
+
+        const start = [{ x: 150, y: 400 }, { x: -150, y: 270 }, { x: -440, y: 120 }, { x: -670, y: world.surface }];
+        const moved = (offsets) => start.map((p, i) => ({ x: p.x + (offsets[i]?.[0] || 0), y: p.y + (offsets[i]?.[1] || 0) }));
+        const mix = (a, b, v) => a.map((p, i) => ({ x: p.x + (b[i].x - p.x) * v, y: p.y + (b[i].y - p.y) * v }));
+
+        // Each rule, shown by breaking it
+        const mistakes = [
+            { pose: moved([[0, 75], [10, 110], [0, 60]]), broken: (link) => link.clearance < 3, mark: 'lowest' },
+            { pose: moved([[0, 0], [0, 0], [180, 110], [170, 0]]), broken: (link) => link.gap < 150, mark: 'robots' },
+            { pose: moved([[110, 0], [-20, 0], [0, 0], [0, 0]]), broken: (link) => link.stretch > .985, mark: 'middle' },
+        ];
+
+        const reference = (() => {
+            const via = [[150, 400], [390, 335], [580, 180], [760, 105], [940, 165], [1160, 320], [1460, 400]].map(([x, y]) => ({ x, y }));
+            const points = [];
+            for (let i = 0; i < via.length - 1; i++) {
+                const p = [via[Math.max(i - 1, 0)], via[i], via[i + 1], via[Math.min(i + 2, via.length - 1)]];
+                for (let v = 0; v < 1; v += .02) points.push(spline(p, v));
+            }
+            points.push(via[via.length - 1]);
+            const lengths = [0];
+            for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + dist(points[i], points[i - 1]));
+            const at = (time) => {
+                const travelled = time * CHAIN.leader_speed;
+                const i = lengths.findIndex(l => l >= travelled);
+                return i < 0 ? points[points.length - 1] : points[i];
+            };
+            return { at, duration: lengths[lengths.length - 1] / CHAIN.leader_speed };
+        })();
+        const plan_at = make_chain_controller(world, start, reference.at);
+        const arrival = reference.duration + .6, run_length = arrival + 4;
+
+        const draw_cable = (front, back, color) => {
+            const shape = hang(front, back, CHAIN.cable), points = [];
+            for (let i = 0; i <= 40; i++) {
+                const x = shape.l.x + shape.h * i / 40;
+                points.push({ x, y: Math.min(shape.y(shape.h * i / 40), seabed(x) - 3) });
+            }
+            draw_path(ctx, points, { color, width: 9 });
+        };
+
+        const draw_boat = ({ x, y }, now) => {
+            const width = 190, height = width * 630 / 520;
+            draw_sprite(ctx, sprites.boat, { x: x + width * .46, y: y - height * .27 + 3 * Math.sin(now * 1.6) }, width, .015 * Math.sin(now * 1.3));
+        };
+
+        const draw_chain = (bodies, { zoom = 1, joy = 0, mistake = null, plan = null, from = 0, headings = [] }, now) => {
+            const [x, y, width] = ['x', 'y', 'width'].map(key => close_view[key] + (wide_view[key] - close_view[key]) * zoom);
+            ctx.save();
+            ctx.scale(1840 / width, 1840 / width);
+            ctx.translate(-x, -y);
+            draw_background(ctx, world);
+            draw_goal(ctx, world, now, joy);
+
+            const crosses = [];
+            for (let i = 0; i < CHAIN.boat; i++) {
+                const front = bodies[i], back = bodies[i + 1];
+                const broken = mistake && mistake.broken(link_state(front, back, seabed));
+                draw_cable(front, back, broken ? colors.bad : colors.cable);
+                if (!broken) continue;
+                const shape = hang(front, back, CHAIN.cable);
+                const at = mistake.mark === 'lowest' ? shape.lowest : shape.h / 2;
+                crosses.push({ x: shape.l.x + at, y: mistake.mark === 'robots' ? (front.y + back.y) / 2 : Math.min(shape.y(at), seabed(shape.l.x + at)) });
+            }
+            if (plan) {
+                for (let i = 0; i < CHAIN.boat; i++) {
+                    draw_path(ctx, plan.states.map(s => s[i]), { from, color: colors.best, width: 12, dash: [2, 26] });
+                }
+            }
+            draw_boat(bodies[CHAIN.boat], now);
+            for (let i = CHAIN.boat - 1; i >= 0; i--) draw_robot(ctx, world, { ...bodies[i], heading: headings[i] || 0 }, now + i);
+            crosses.forEach(cross => draw_cross(ctx, cross, 30));
+            ctx.restore();
+        };
+
+        const draw_mistake = (mistake, t, now) => {
+            const MOVE = 1, HOLD = 1.8, REST = .8;
+            const local = (t + REST * .6) % (2 * MOVE + HOLD + REST) - REST;
+            const amount = ease(local / MOVE) * (1 - ease((local - MOVE - HOLD) / MOVE));
+            draw_chain(mix(start, mistake.pose, amount), { mistake }, now);
+        };
+
+        const draw_run = (t, now) => {
+            const local = t % run_length, k = Math.floor(local / DT), v = local / DT - k;
+            const state = (n) => n < 0 ? start : plan_at(n).states[0];
+            const around = [state(k - 1), state(k), state(k + 1), state(k + 2)];
+            const bodies = start.map((_, i) => spline(around.map(s => s[i]), v));
+            const headings = start.map((_, i) => Math.atan2(around[2][i].y - around[1][i].y, 60));
+            const arrived = local > arrival;
+            draw_chain(bodies, { plan: arrived ? null : plan_at(k), from: v, headings, joy: arrived ? 1 : 0 }, now);
+        };
+
+        return {
+            section,
+            draw: (stage, t, now) => {
+                labels.forEach((label, i) => label.classList.toggle('active', i === stage - 1));
+                if (stage === 0) draw_chain(start, { zoom: ease((t - .7) / 2.2) }, now);
+                else if (stage <= mistakes.length) draw_mistake(mistakes[stage - 1], t, now);
+                else draw_run(t, now);
+            },
+        };
+    };
+
+    /*********************************************
      * Slides
      *********************************************/
 
@@ -487,7 +756,7 @@
         return ctx;
     };
 
-    const builders = { why: make_why_scene, loop: make_loop_scene };
+    const builders = { why: make_why_scene, loop: make_loop_scene, chain: make_chain_scene };
     const scenes = [...document.querySelectorAll('section[data-mpc]')].map(section => builders[section.dataset.mpc](section));
 
     const stage_of = (scene) => scene.section.querySelectorAll('.fragment.visible').length;
