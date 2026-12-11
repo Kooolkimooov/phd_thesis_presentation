@@ -1,0 +1,76 @@
+name: Deploy presentation to GitHub Pages
+
+on:
+  push:
+    branches: [jfr-flashtalk]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          rm -rf _site && mkdir -p _site
+
+          # Presentation sources
+          cp -r presentation.html init.js theme.css macros.tex scripts data media _site/
+          cp -L presentation.html _site/index.html   # serve the deck at the site root
+
+          # Only the parts of node_modules the page actually loads
+          # (-L dereferences pnpm's symlinks so real files end up in the artifact)
+          for p in \
+            reveal.js/dist \
+            reveal.js/plugin \
+            plotly.js/dist/plotly.min.js \
+            chart.js/dist \
+            @sgratzl/chartjs-chart-boxplot/build \
+            reveal.js-plugins/chart \
+            reveal.js-title-footer/plugin \
+            @fontsource/jetbrains-mono \
+            mathjax/es5
+          do
+            mkdir -p "_site/node_modules/$(dirname "$p")"
+            cp -rL "node_modules/$p" "_site/node_modules/$p"
+          done
+
+          du -sh _site
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
