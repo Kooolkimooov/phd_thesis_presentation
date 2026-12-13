@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dynamic Control of a Chain of Underwater Robots – Presentations</title>
+    <!-- Font and icon come from the master deck, which is always hosted -->
+    <link rel="icon" href="./master/media/favicon.ico">
+    <link rel="stylesheet" href="./master/node_modules/@fontsource/jetbrains-mono/index.css">
+    <style>
+        :root {
+            --ink: #000;
+            --muted: #555;
+            --accent: #0000bb;
+            --paper: #fff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: "JetBrains Mono", ui-monospace, monospace;
+            line-height: 1.5;
+        }
+
+        main {
+            max-width: 52rem;
+            margin: 0 auto;
+            padding: 5rem 1.5rem 3rem;
+        }
+
+        /* Thesis: what every presentation is about */
+
+        header {
+            margin-bottom: 3.5rem;
+        }
+
+        .eyebrow {
+            margin: 0 0 .75rem;
+            color: var(--muted);
+            font-size: .9rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+        }
+
+        .translation {
+            margin: .5rem 0 0;
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        h2 {
+            margin: 0 0 1rem;
+            font-size: .9rem;
+            font-weight: 400;
+            color: var(--muted);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        /* One card per presentation; the whole card opens it */
+
+        .decks {
+            display: grid;
+            gap: 1rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .deck {
+            position: relative;
+            display: grid;
+            gap: .35rem;
+            padding: 1.4rem 3.5rem 1.4rem 1.5rem;
+            border: 2px solid var(--ink);
+            transition: border-color .15s, box-shadow .15s, transform .15s;
+        }
+
+        .deck:hover,
+        .deck:focus-within {
+            border-color: var(--accent);
+            box-shadow: 6px 6px 0 var(--accent);
+            transform: translate(-3px, -3px);
+        }
+
+        .deck h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+        }
+
+        .deck h3 a {
+            color: inherit;
+            text-decoration: none;
+            outline: none;
+        }
+
+        /* Stretch the title link over the card */
+        .deck h3 a::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+        }
+
+        .deck h3 a::before {
+            content: "→";
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            font-weight: 400;
+            transition: transform .15s, color .15s;
+        }
+
+        .deck:hover h3 a::before,
+        .deck h3 a:focus-visible::before {
+            color: var(--accent);
+            transform: translate(4px, -50%);
+        }
+
+        .meta {
+            margin: 0;
+            font-size: .85rem;
+            color: var(--muted);
+        }
+
+        .meta time {
+            white-space: nowrap;
+        }
+
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .4rem 1.5rem;
+            margin-top: .4rem;
+            font-size: .8rem;
+        }
+
+        /* Secondary links sit above the stretched title link */
+        .links a {
+            position: relative;
+            z-index: 1;
+            color: var(--accent);
+        }
+
+        footer {
+            margin-top: 3rem;
+            font-size: .8rem;
+            color: var(--muted);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header>
+            <p class="eyebrow">Martin Filliung · PhD thesis</p>
+            <h1>Dynamic Control of a Chain of Underwater Robots</h1>
+            <p class="translation" lang="fr">Commande dynamique d'une cordée de robots sous-marins</p>
+        </header>
+
+        <h2>Presentations</h2>
+
+        <!-- One card per hosted branch: the title links to ./<branch>/ -->
+        <ul class="decks">
+            <li class="deck">
+                <h3><a href="./master/">PhD thesis defence</a></h3>
+                <p class="meta">English · 43 slides · <time datetime="2025-11-28">2025-11-28</time></p>
+                <div class="links">
+                    <a href="https://www.youtube.com/live/na5pe2Qg2oA" hreflang="fr">▶ Watch the recording (in French)</a>
+                </div>
+            </li>
+            <li class="deck">
+                <h3><a href="./jrl-seminar/">JRL seminar</a></h3>
+                <p class="meta">English · 43 slides · <time datetime="2026-02-18">2026-02-18</time></p>
+            </li>
+            <li class="deck">
+                <h3><a href="./jfr-flashtalk/">JFR flash talk</a></h3>
+                <p class="meta">French · 11 slides · <time datetime="2026-12-11">2026-12-11</time></p>
+            </li>
+        </ul>
+
+        <footer>Press <kbd>F</kbd> in a presentation for full screen, <kbd>S</kbd> for speaker notes.</footer>
+    </main>
+</body>
+
+</html>

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build one GitHub Pages site that hosts the presentation of every branch.
 #
-#   _site/index.html        list of the hosted presentations
+#   _site/index.html        index.html of this branch, linking to each presentation
 #   _site/<branch>/         the presentation of <branch>
 #
 # Every branch of `origin` holding a presentation.html is built, except the
@@ -9,8 +9,8 @@
 set -euo pipefail
 
 SKIP_BRANCHES="${SKIP_BRANCHES:-deploy}"
-SITE="${SITE:-_site}"
-WORK="${WORK:-_work}"
+SITE="${SITE:-_site}"     # output, uploaded to Pages
+WORK="${WORK:-_work}"     # scratch: one checkout per branch
 
 # Files of a branch that the page loads (media/ is handled separately)
 SOURCES=(presentation.html init.js theme.css macros.tex scripts data vendor)
@@ -30,6 +30,7 @@ NODE_PATHS=(
 rm -rf "$SITE" "$WORK"
 mkdir -p "$SITE" "$WORK"
 
+# 1. List the branches of origin
 branches=()
 for b in $(git ls-remote --heads origin | sed 's|.*refs/heads/||' | sort); do
     [[ " $SKIP_BRANCHES " == *" $b "* ]] && continue
@@ -38,10 +39,11 @@ done
 
 built=()
 for b in "${branches[@]}"; do
-    slug="${b//\//-}"
+    slug="${b//\//-}"         # a branch like feat/x is served at /feat-x/
     src="$WORK/$slug"
     out="$SITE/$slug"
 
+    # 2. Check the branch out (latest commit only) into _work/<branch>
     git fetch --quiet --depth 1 origin "refs/heads/$b"
     git worktree add --quiet --detach "$src" FETCH_HEAD
 
@@ -51,16 +53,19 @@ for b in "${branches[@]}"; do
     fi
     echo "::group::build $b -> /$slug/"
 
+    # 3. Install its dependencies exactly as locked in its package-lock.json
     (cd "$src" && npm ci --ignore-scripts --no-audit --no-fund)
 
+    # 4. Copy the presentation's own files; presentation.html is also served
+    #    as index.html so /<branch>/ opens it
     mkdir -p "$out"
     for f in "${SOURCES[@]}"; do
         [[ -e "$src/$f" ]] && cp -rL "$src/$f" "$out/"
     done
     cp -L "$src/presentation.html" "$out/index.html"
 
-    # Only the media files the presentation references: hosting every
-    # branch's whole media folder would pass the 1 GB limit of Pages.
+    # 5. Copy only the media files the presentation references: hosting every
+    #    branch's whole media folder would pass the 1 GB limit of Pages
     (cd "$src" && grep -rhoE "media/[A-Za-z0-9_./-]+" \
         --include='*.html' --include='*.js' --include='*.css' --include='*.json' \
         --exclude-dir=node_modules . || true) |
@@ -72,6 +77,7 @@ for b in "${branches[@]}"; do
             fi
         done
 
+    # 6. Copy only the parts of node_modules the page loads
     for p in "${NODE_PATHS[@]}"; do
         if [[ -e "$src/node_modules/$p" ]]; then
             mkdir -p "$out/node_modules/$(dirname "$p")"
@@ -83,7 +89,7 @@ for b in "${branches[@]}"; do
 
     du -sh "$out"
     echo "::endgroup::"
-    built+=("$b")
+    built+=("$slug")
 done
 
 if [[ ${#built[@]} -eq 0 ]]; then
@@ -91,31 +97,11 @@ if [[ ${#built[@]} -eq 0 ]]; then
     exit 1
 fi
 
-{
-    cat <<'EOF'
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Presentations</title>
-    <style>
-        body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }
-        li { margin: .5rem 0; font-size: 1.2rem; }
-    </style>
-</head>
-<body>
-    <h1>Presentations</h1>
-    <ul>
-EOF
-    for b in "${built[@]}"; do
-        echo "        <li><a href=\"./${b//\//-}/\">$b</a></li>"
-    done
-    cat <<'EOF'
-    </ul>
-</body>
-</html>
-EOF
-} > "$SITE/index.html"
+# 7. Add the root page, and point out presentations it does not link to
+cp "$(dirname "$0")/index.html" "$SITE/index.html"
+for slug in "${built[@]}"; do
+    grep -q "href=\"./$slug/\"" "$SITE/index.html" ||
+        echo "::warning::index.html has no link to ./$slug/"
+done
 
 du -sh "$SITE"
