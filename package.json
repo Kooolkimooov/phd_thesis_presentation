@@ -1,24 +1,19 @@
 {
-
-  "name": "phd_thesis_presentation",
-  "version": "1.0.0",
-  "private": true,
-  "description": "PhD Thesis presentation powered by Reveal.js and Chart.js with dependencies managed via pnpm",
-  "license": "MIT",
-
-  "dependencies": {
-    "@fontsource/jetbrains-mono": "5.2.8",
-    "@sgratzl/chartjs-chart-boxplot": "4.4.5",
-    "chart.js": "4.5.1",
-    "plotly.js": "3.2.0",
-    "mathjax": "3.2.2",
-    "reveal.js": "github:hakimel/reveal.js#5.2.1",
-    "reveal.js-plugins": "4.6.0",
-    "reveal.js-title-footer": "github:e-gor/Reveal.js-Title-Footer"
-  },
-
-  "engines": {
-    "node": ">=18"
-  }
-  
+    "name": "phd_thesis_presentation",
+    "version": "1.0.0",
+    "private": true,
+    "description": "PhD Thesis presentation powered by Reveal.js and Chart.js with dependencies managed via pnpm",
+    "license": "MIT",
+    "dependencies": {
+        "@fontsource/jetbrains-mono": "5.2.8",
+        "@sgratzl/chartjs-chart-boxplot": "4.4.5",
+        "chart.js": "4.5.1",
+        "plotly.js": "3.2.0",
+        "mathjax": "3.2.2",
+        "reveal.js": "5.2.1",
+        "reveal.js-plugins": "4.6.0"
+    },
+    "engines": {
+        "node": ">=18"
+    }
 }

@@ -1,0 +1,2 @@
+Vendored from https://github.com/e-gor/Reveal.js-Title-Footer at commit c487e7f28b6c01a6cc7eb3a521f224d8fa3d44e5 (GPL-3.0).
+Not installable via npm 12: the repo has no package.json.
