@@ -1,0 +1,17 @@
+name: Trigger Pages deployment
+
+# The site is built and deployed from the deploy branch, which hosts every
+# presentation branch. This only asks it to rebuild when this branch changes.
+on:
+  push:
+
+permissions:
+  actions: write
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run pages.yml --ref deploy --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
